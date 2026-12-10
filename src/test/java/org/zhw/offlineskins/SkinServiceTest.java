@@ -6,6 +6,7 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.Base64;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -36,15 +37,30 @@ class SkinServiceTest {
 
     @Test
     void understandsNamesAndLinks() throws IOException {
-        assertEquals(new SkinService.Source("Notch", null), SkinService.parse(" Notch "));
-        assertEquals(new SkinService.Source("069a79f444e94726a5befca90e38aaf5", null), SkinService.parse("069a79f4-44e9-4726-a5be-fca90e38aaf5"));
-        assertEquals(new SkinService.Source("Notch", null), SkinService.parse("https://namemc.com/profile/Notch.1"));
-        assertEquals(new SkinService.Source(null, "https://s.namemc.com/i/abc123def.png"), SkinService.parse("https://es.namemc.com/skin/abc123def"));
-        assertEquals(new SkinService.Source(null, "https://www.minecraftskins.com/skin/download/23456789"),
+        assertEquals(new SkinService.Source("Notch", null, null), SkinService.parse(" Notch "));
+        assertEquals(new SkinService.Source("069a79f444e94726a5befca90e38aaf5", null, null), SkinService.parse("069a79f4-44e9-4726-a5be-fca90e38aaf5"));
+        assertEquals(new SkinService.Source("Notch", null, null), SkinService.parse("https://namemc.com/profile/Notch.1"));
+        assertEquals(new SkinService.Source(null, "https://s.namemc.com/i/abc123def.png", null), SkinService.parse("https://es.namemc.com/skin/abc123def"));
+        assertEquals(new SkinService.Source(null, "https://www.minecraftskins.com/skin/download/23456789", null),
                 SkinService.parse("https://www.minecraftskins.com/skin/23456789/cool-skin/"));
-        assertEquals(new SkinService.Source(null, "https://i.imgur.com/x.png"), SkinService.parse("i.imgur.com/x.png"));
-        assertThrows(IOException.class, () -> SkinService.parse("hola mundo"));
-        assertThrows(IOException.class, () -> SkinService.parse("ftp://example.com/a.png"));
+        assertEquals(new SkinService.Source(null, "https://i.imgur.com/x.png", null), SkinService.parse("i.imgur.com/x.png"));
+        assertThrows(SkinException.class, () -> SkinService.parse("hola mundo"));
+        assertThrows(SkinException.class, () -> SkinService.parse("ftp://example.com/a.png"));
+    }
+
+    @Test
+    void readsForcedArms() throws IOException {
+        assertEquals(new SkinService.Source(null, "https://i.imgur.com/x.png", "slim"), SkinService.parse("https://i.imgur.com/x.png SLIM"));
+        assertEquals(new SkinService.Source(null, "https://s.namemc.com/i/abc.png", "classic"), SkinService.parse("namemc.com/skin/abc classic"));
+    }
+
+    @Test
+    void readsArmsFromTextures() {
+        String slim = Base64.getEncoder().encodeToString("{\"textures\":{\"SKIN\":{\"url\":\"x\",\"metadata\":{\"model\":\"slim\"}}}}".getBytes());
+        String classic = Base64.getEncoder().encodeToString("{\"textures\":{\"SKIN\":{\"url\":\"x\"}}}".getBytes());
+        assertEquals("slim", SkinService.variantOf(new MineSkinClient.Textures(slim, "")));
+        assertEquals("classic", SkinService.variantOf(new MineSkinClient.Textures(classic, "")));
+        assertEquals("classic", SkinService.variantOf(new MineSkinClient.Textures("not base64!", "")));
     }
 
     @Test
