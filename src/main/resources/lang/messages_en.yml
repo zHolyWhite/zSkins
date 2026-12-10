@@ -1,7 +1,7 @@
-# OfflineSkins - English messages (MiniMessage format: https://docs.advntr.dev/minimessage/format)
+# zSkins - English messages (MiniMessage format: https://docs.advntr.dev/minimessage/format)
 # <prefix> is replaced by the "prefix" value below.
 
-prefix: "<gradient:#5ee7df:#b490ca><bold>OfflineSkins</bold></gradient> <dark_gray>»</dark_gray> "
+prefix: "<gradient:#5ee7df:#b490ca><bold>zSkins</bold></gradient> <dark_gray>»</dark_gray> "
 
 help:
   - "<prefix><gold>Change your skin with <yellow>/skin <name or link></yellow>"
@@ -14,12 +14,12 @@ help:
 
 admin-help:
   - "<prefix><gold>Admin commands"
-  - " <yellow>/offlineskins set <player> <name or link></yellow>"
-  - " <yellow>/offlineskins update <player></yellow> <gray>→ reapply skins/<player>.png"
-  - " <yellow>/offlineskins clear <player></yellow>"
-  - " <yellow>/offlineskins info <player></yellow>"
-  - " <yellow>/offlineskins cooldown <seconds></yellow>"
-  - " <yellow>/offlineskins reload</yellow>"
+  - " <yellow>/zskins set <player> <name or link></yellow>"
+  - " <yellow>/zskins update <player></yellow> <gray>→ reapply skins/<player>.png"
+  - " <yellow>/zskins clear <player></yellow>"
+  - " <yellow>/zskins info <player></yellow>"
+  - " <yellow>/zskins cooldown <seconds></yellow>"
+  - " <yellow>/zskins reload</yellow>"
 
 skin:
   processing: "<prefix><gray>Processing <white><player></white>'s skin..."
@@ -119,4 +119,4 @@ variant:
   classic: "classic"
 
 update:
-  available: "<prefix><yellow>OfflineSkins <white><version></white> is available (you have <current>). <click:open_url:'https://modrinth.com/plugin/offline-skins'><aqua><u>Download</u></aqua></click>"
+  available: "<prefix><yellow>zSkins <white><version></white> is available (you have <current>). <click:open_url:'https://modrinth.com/plugin/zskins'><aqua><u>Download</u></aqua></click>"

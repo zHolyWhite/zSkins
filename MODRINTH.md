@@ -3,7 +3,7 @@
 ![Velocity / BungeeCord](https://img.shields.io/badge/Velocity%20%2F%20BungeeCord-supported-8957e5?style=for-the-badge)
 ![Languages](https://img.shields.io/badge/lang-EN%20%7C%20ES-d29922?style=for-the-badge)
 
-# 🎨 OfflineSkins
+# 🎨 zSkins
 
 **Real skins for offline-mode servers. One command, any source, zero lag.**
 
@@ -11,7 +11,7 @@ Your players type `/skin Notch` or paste a NameMC link and they're wearing it a 
 
 ---
 
-## ✨ Why OfflineSkins?
+## ✨ Why zSkins?
 
 | | |
 |---|---|
@@ -20,7 +20,7 @@ Your players type `/skin Notch` or paste a NameMC link and they're wearing it a 
 | 🖼️ **Skins menu** | `/skins` shows every skin a player has worn as heads. Click to wear one again **instantly**, ★ favorite the best ones. |
 | ⚡ **Zero lag** | Skins are applied *before* the player spawns: no flicker, no re-join. Every network call runs off the main thread. |
 | 🧠 **Signs each image once** | Images are cached by SHA-256. A skin used by 50 players is uploaded **once**. |
-| ⏱️ **Anti-spam cooldown** | Configurable in `config.yml` or in game with `/offlineskins cooldown`. A failed attempt doesn't cost the player their cooldown. |
+| ⏱️ **Anti-spam cooldown** | Configurable in `config.yml` or in game with `/zskins cooldown`. A failed attempt doesn't cost the player their cooldown. |
 | 💪 **Slim or classic arms** | Detected from the image, or forced with `/skin <link> slim`. |
 | 🌍 **Fully translatable** | English and Spanish included. Every message uses MiniMessage: gradients, hover, click. |
 | 🌐 **Network ready** | Install it on each Paper backend, point them at one shared folder and skins follow players everywhere. |
@@ -31,8 +31,8 @@ Your players type `/skin Notch` or paste a NameMC link and they're wearing it a 
 ## 🚀 Getting started
 
 1. Drop the jar for your version in `plugins/` and restart:
-   - **Paper 26.3** → `OfflineSkins-x.x.x-mc26.3.jar` (Java 25)
-   - **Paper 1.21.1** → `OfflineSkins-x.x.x-mc1.21.1.jar` (Java 21)
+   - **Paper 26.3** → `zSkins-x.x.x-mc26.3.jar` (Java 25)
+   - **Paper 1.21.1** → `zSkins-x.x.x-mc1.21.1.jar` (Java 21)
 2. Players type `/skin <premium name or link>`. That's it.
 3. *(Optional)* Get a free key at [account.mineskin.org](https://account.mineskin.org/keys) and paste it in `mineskin-api-key` for more skins per minute.
 4. *(Optional)* Set `language: es` for Spanish.
@@ -55,19 +55,19 @@ Your players type `/skin Notch` or paste a NameMC link and they're wearing it a 
 ### Admins
 | Command | What it does |
 |---|---|
-| `/offlineskins set <player> <name or link>` | Change someone's skin |
-| `/offlineskins update <player>` | Re-apply `skins/<player>.png` |
-| `/offlineskins clear <player>` | Remove someone's skin |
-| `/offlineskins info <player>` | File, arms, source, date and cooldown |
-| `/offlineskins cooldown <seconds>` | Change the cooldown live |
-| `/offlineskins reload` | Reload config and messages |
+| `/zskins set <player> <name or link>` | Change someone's skin |
+| `/zskins update <player>` | Re-apply `skins/<player>.png` |
+| `/zskins clear <player>` | Remove someone's skin |
+| `/zskins info <player>` | File, arms, source, date and cooldown |
+| `/zskins cooldown <seconds>` | Change the cooldown live |
+| `/zskins reload` | Reload config and messages |
 
 ### Permissions
 | Permission | Default | |
 |---|---|---|
-| `offlineskins.use` | everyone | `/skin`, `/skins` |
-| `offlineskins.admin` | op | `/offlineskins` and update notices |
-| `offlineskins.bypass.cooldown` | op | No cooldown |
+| `zskins.use` | everyone | `/skin`, `/skins` |
+| `zskins.admin` | op | `/zskins` and update notices |
+| `zskins.bypass.cooldown` | op | No cooldown |
 
 ---
 
@@ -87,10 +87,10 @@ update-checker: true
 
 ## 🛠️ How does it work?
 
-Minecraft only renders skins signed by Mojang. For custom images OfflineSkins asks [MineSkin](https://mineskin.org) to sign them. Premium skins are copied straight from Mojang, already signed. Either way the final PNG is downloaded from Mojang's servers and stored on yours:
+Minecraft only renders skins signed by Mojang. For custom images zSkins asks [MineSkin](https://mineskin.org) to sign them. Premium skins are copied straight from Mojang, already signed. Either way the final PNG is downloaded from Mojang's servers and stored on yours:
 
 ```
-plugins/OfflineSkins/
+plugins/zSkins/
 ├── skins/<Name>.png      ← what each player wears
 ├── library/<hash>.png    ← every skin ever used (powers the menu)
 ├── cache/<hash>.json     ← Mojang signatures, so nothing is signed twice
@@ -100,7 +100,7 @@ plugins/OfflineSkins/
 <details>
 <summary><b>🌐 Velocity / BungeeCord setup</b></summary>
 
-Install OfflineSkins on **every Paper backend**, not on the proxy. Then set the same absolute `storage-folder` on all of them, for example `/srv/network/offlineskins`. Players keep their skin when they switch servers, and a skin is only signed once for the whole network.
+Install zSkins on **every Paper backend**, not on the proxy. Then set the same absolute `storage-folder` on all of them, for example `/srv/network/zskins`. Players keep their skin when they switch servers, and a skin is only signed once for the whole network.
 
 </details>
 
@@ -109,9 +109,6 @@ Install OfflineSkins on **every Paper backend**, not on the proxy. Then set the 
 
 **Does it work on online-mode servers?**
 It's built for offline mode. Online-mode players already have their Mojang skin.
-
-**Coming from KZSSkins?**
-Your `plugins/KZSSkins` folder is moved to `plugins/OfflineSkins` automatically, skins included.
 
 **A NameMC/Skindex link failed.**
 Some sites block automated downloads. Use the direct `.png` download link or the premium player's name instead.
@@ -130,7 +127,7 @@ No. It only raises how many new skins can be signed per minute.
 - 🗂️ Cada jugador tiene `skins/<Nombre>.png` en tu servidor, y los admins pueden colocarlas a mano.
 - 🖼️ Menú `/skins` con todas las skins usadas: un clic para volver a ponértela, y ★ favoritas.
 - ⚡ Se aplica antes de entrar: no parpadea y no consume el hilo principal.
-- ⏱️ Cooldown configurable (`config.yml` o `/offlineskins cooldown`).
+- ⏱️ Cooldown configurable (`config.yml` o `/zskins cooldown`).
 - 🌍 Español e inglés: pon `language: es`.
 - 🌐 Compatible con Velocity y BungeeCord, con una carpeta compartida.
 

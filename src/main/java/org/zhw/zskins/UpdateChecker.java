@@ -1,4 +1,4 @@
-package org.zhw.offlineskins;
+package org.zhw.zskins;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonParser;
@@ -18,12 +18,12 @@ import java.time.Duration;
  */
 final class UpdateChecker {
 
-    static final String PROJECT = "offline-skins";
+    static final String PROJECT = "zskins";
 
-    private final OfflineSkins plugin;
+    private final ZSkins plugin;
     private volatile String latest;
 
-    UpdateChecker(OfflineSkins plugin) {
+    UpdateChecker(ZSkins plugin) {
         this.plugin = plugin;
     }
 
@@ -47,7 +47,7 @@ final class UpdateChecker {
                 String newest = versions.get(0).getAsJsonObject().get("version_number").getAsString();
                 if (isNewer(newest, current)) {
                     latest = newest;
-                    plugin.getLogger().warning("OfflineSkins " + newest + " is available (you have " + current + "): https://modrinth.com/plugin/" + PROJECT);
+                    plugin.getLogger().warning("zSkins " + newest + " is available (you have " + current + "): https://modrinth.com/plugin/" + PROJECT);
                 }
             } catch (Exception e) {
                 plugin.getLogger().fine("Update check failed: " + e.getMessage());
@@ -57,7 +57,7 @@ final class UpdateChecker {
 
     void notify(Player player) {
         String version = latest;
-        if (version != null && player.hasPermission(OfflineSkins.PERM_ADMIN)) {
+        if (version != null && player.hasPermission(ZSkins.PERM_ADMIN)) {
             plugin.messages().send(player, "update.available", "version", version, "current", plugin.getPluginMeta().getVersion());
         }
     }

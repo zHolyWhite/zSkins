@@ -1,4 +1,4 @@
-package org.zhw.offlineskins;
+package org.zhw.zskins;
 
 import com.destroystokyo.paper.profile.PlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;
@@ -11,11 +11,12 @@ import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.zhw.offlineskins.MineSkinClient.Textures;
+import org.zhw.zskins.MineSkinClient.Textures;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -25,11 +26,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * Plugin entry point: loads the config, wires the other classes together, applies skins when players
  * log in (from the signature cache, before they spawn) and runs every skin change with its cooldown.
  */
-public final class OfflineSkins extends JavaPlugin implements Listener {
+public final class ZSkins extends JavaPlugin implements Listener {
 
-    static final String PERM_USE = "offlineskins.use";
-    static final String PERM_ADMIN = "offlineskins.admin";
-    static final String PERM_BYPASS = "offlineskins.bypass.cooldown";
+    static final String PERM_USE = "zskins.use";
+    static final String PERM_ADMIN = "zskins.admin";
+    static final String PERM_BYPASS = "zskins.bypass.cooldown";
 
     /** A skin change that runs off the main thread. Returning null removes the skin. */
     interface SkinAction {
@@ -92,7 +93,7 @@ public final class OfflineSkins extends JavaPlugin implements Listener {
     }
 
     String userAgent() {
-        return "OfflineSkins/" + getPluginMeta().getVersion() + " (+https://modrinth.com/plugin/" + UpdateChecker.PROJECT + ")";
+        return "zSkins/" + getPluginMeta().getVersion() + " (+https://modrinth.com/plugin/" + UpdateChecker.PROJECT + ")";
     }
 
     long cooldownLeft(UUID id) {
@@ -169,16 +170,18 @@ public final class OfflineSkins extends JavaPlugin implements Listener {
         withoutSkin.remove(event.getPlayer().getUniqueId());
     }
 
-    /** The plugin used to be called KZSSkins: keep the skins of servers that already used it. */
+    /** Earlier names of the plugin: their folder is moved here so servers keep their skins. */
     private void migrateLegacyFolder() {
-        Path legacy = getDataFolder().toPath().resolveSibling("KZSSkins");
         Path target = getDataFolder().toPath();
-        if (!Files.isDirectory(legacy) || Files.exists(target)) return;
-        try {
-            Files.move(legacy, target);
-            getLogger().info("Moved plugins/KZSSkins to plugins/OfflineSkins");
-        } catch (IOException e) {
-            getLogger().warning("Could not move plugins/KZSSkins: " + e.getMessage());
+        for (String legacyName : List.of("OfflineSkins", "KZSSkins")) {
+            Path legacy = target.resolveSibling(legacyName);
+            if (!Files.isDirectory(legacy) || Files.exists(target)) continue;
+            try {
+                Files.move(legacy, target);
+                getLogger().info("Moved plugins/" + legacyName + " to plugins/zSkins");
+            } catch (IOException e) {
+                getLogger().warning("Could not move plugins/" + legacyName + ": " + e.getMessage());
+            }
         }
     }
 }

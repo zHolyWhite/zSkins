@@ -1,7 +1,7 @@
-package org.zhw.offlineskins;
+package org.zhw.zskins;
 
 import org.junit.jupiter.api.Test;
-import org.zhw.offlineskins.SkinHistory.Entry;
+import org.zhw.zskins.SkinHistory.Entry;
 
 import java.util.ArrayList;
 import java.util.List;

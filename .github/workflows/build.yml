@@ -27,7 +27,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: OfflineSkins
+          name: zSkins
           path: build/libs/*.jar
 
   release:
@@ -39,7 +39,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: OfflineSkins
+          name: zSkins
           path: dist
 
       - uses: softprops/action-gh-release@v3

@@ -1,4 +1,4 @@
-package org.zhw.offlineskins;
+package org.zhw.zskins;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
