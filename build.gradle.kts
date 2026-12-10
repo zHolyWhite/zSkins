@@ -27,6 +27,10 @@ tasks {
         options.compilerArgs.addAll(listOf("-Xlint:deprecation", "-Xlint:removal"))
     }
 
+    jar {
+        archiveVersion = "${project.version}-mc26.3" // tells it apart from the 1.21.1 jar in releases
+    }
+
     test {
         useJUnitPlatform()
     }
