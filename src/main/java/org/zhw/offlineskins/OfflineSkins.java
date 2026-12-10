@@ -2,15 +2,6 @@ package org.zhw.offlineskins;
 
 import com.destroystokyo.paper.profile.PlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
-import io.papermc.paper.command.brigadier.Commands;
-import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
-import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
-import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -23,6 +14,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.zhw.offlineskins.MineSkinClient.Textures;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -30,21 +23,45 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class OfflineSkins extends JavaPlugin implements Listener {
 
+    static final String PERM_USE = "offlineskins.use";
+    static final String PERM_ADMIN = "offlineskins.admin";
+    static final String PERM_BYPASS = "offlineskins.bypass.cooldown";
+
+    /** A skin change that runs off the main thread. Returning null removes the skin. */
+    interface SkinAction {
+        Textures run() throws IOException, InterruptedException;
+    }
+
     private final Map<UUID, Long> lastChange = new ConcurrentHashMap<>();
     private final Set<UUID> pendingGeneration = ConcurrentHashMap.newKeySet();
     private final Set<UUID> withoutSkin = ConcurrentHashMap.newKeySet();
+    private Messages messages;
+    private SkinHistory history;
     private SkinService skins;
+    private UpdateChecker updates;
 
     @Override
     public void onEnable() {
+        migrateLegacyFolder();
         saveDefaultConfig();
-        skins = new SkinService(this, new MineSkinClient(userAgent(), () -> getConfig().getString("mineskin-api-key", "")));
+        getConfig().options().copyDefaults(true); // adds keys from newer versions to an old config.yml
+        saveConfig();
+
+        messages = new Messages(this);
+        messages.load();
+        history = new SkinHistory(() -> skins.root(), () -> getConfig().getInt("history-size", 18), getLogger());
+        skins = new SkinService(this, new MineSkinClient(userAgent(), () -> getConfig().getString("mineskin-api-key", "")), history);
+        updates = new UpdateChecker(this);
+        updates.check();
+
         if (getConfig().getString("mineskin-api-key", "").isBlank()) {
-            getLogger().warning("Sin mineskin-api-key: funciona, pero con menos skins por minuto. Consigue una en https://account.mineskin.org/keys");
+            getLogger().info("No mineskin-api-key set: links work, but MineSkin allows fewer skins per minute. Get one at https://account.mineskin.org/keys");
         }
-        getLogger().info("Skins en: " + skins.root().resolve("skins").toAbsolutePath());
+        getLogger().info("Skins folder: " + skins.root().resolve("skins").toAbsolutePath());
+
         getServer().getPluginManager().registerEvents(this, this);
-        registerCommands();
+        getServer().getPluginManager().registerEvents(new SkinMenu.Clicks(), this);
+        new SkinCommands(this).register();
     }
 
     @Override
@@ -52,11 +69,64 @@ public final class OfflineSkins extends JavaPlugin implements Listener {
         if (skins != null) skins.executor.shutdownNow();
     }
 
-    String userAgent() {
-        return "OfflineSkins/" + getPluginMeta().getVersion();
+    void reload() {
+        reloadConfig();
+        messages.load();
+        updates.check();
     }
 
-    // Se aplica antes de entrar: el jugador aparece ya con su skin y no hay que reenviarlo a nadie.
+    Messages messages() {
+        return messages;
+    }
+
+    SkinHistory history() {
+        return history;
+    }
+
+    SkinService skins() {
+        return skins;
+    }
+
+    String userAgent() {
+        return "OfflineSkins/" + getPluginMeta().getVersion() + " (+https://modrinth.com/plugin/" + UpdateChecker.PROJECT + ")";
+    }
+
+    long cooldownLeft(UUID id) {
+        long cooldownMs = getConfig().getLong("cooldown-seconds", 300) * 1000;
+        return lastChange.getOrDefault(id, 0L) + cooldownMs - System.currentTimeMillis();
+    }
+
+    /**
+     * Runs a skin change off the main thread and applies the result.
+     * The cooldown is only spent when the change works: a typo shouldn't cost the player a 5-minute wait.
+     */
+    void changeSkin(CommandSender sender, Player target, boolean checkCooldown, String successKey, SkinAction action) {
+        UUID id = target.getUniqueId();
+        if (checkCooldown && !sender.hasPermission(PERM_BYPASS)) {
+            long left = cooldownLeft(id);
+            if (left > 0) {
+                messages.send(sender, "skin.cooldown", "seconds", left / 1000 + 1);
+                return;
+            }
+            lastChange.put(id, System.currentTimeMillis());
+        }
+        messages.send(sender, "skin.processing", "player", target.getName());
+        skins.executor.execute(() -> {
+            try {
+                Textures textures = action.run();
+                skins.apply(target, textures);
+                messages.send(sender, successKey, "player", target.getName());
+                if (sender != target) messages.send(target, successKey, "player", target.getName());
+            } catch (IOException e) {
+                if (checkCooldown) lastChange.remove(id);
+                messages.send(sender, e);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+    }
+
+    // Applied before the player spawns: they join already wearing it and nobody needs a refresh.
     @EventHandler(priority = EventPriority.HIGH)
     public void onPreLogin(AsyncPlayerPreLoginEvent event) {
         if (event.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED) return;
@@ -67,12 +137,12 @@ public final class OfflineSkins extends JavaPlugin implements Listener {
                 profile.setProperty(new ProfileProperty("textures", textures.value(), textures.signature()));
                 event.setPlayerProfile(profile);
             } else if (skins.hasSkin(event.getName())) {
-                pendingGeneration.add(event.getUniqueId()); // PNG nuevo sin firmar: se genera al entrar
+                pendingGeneration.add(event.getUniqueId()); // new PNG left by an admin: signed after joining
             } else {
                 withoutSkin.add(event.getUniqueId());
             }
         } catch (IOException e) {
-            getLogger().warning("No se pudo cargar la skin de " + event.getName() + ": " + e.getMessage());
+            getLogger().warning("Could not load " + event.getName() + "'s skin: " + e.getMessage());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
@@ -81,8 +151,12 @@ public final class OfflineSkins extends JavaPlugin implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        if (pendingGeneration.remove(player.getUniqueId())) changeSkin(player, player, null, false);
-        if (withoutSkin.remove(player.getUniqueId())) help(player);
+        UUID id = player.getUniqueId();
+        if (pendingGeneration.remove(id)) {
+            changeSkin(player, player, false, "skin.applied", () -> skins.reload(player.getName()));
+        }
+        if (withoutSkin.remove(id) && getConfig().getBoolean("join-hint", true)) messages.send(player, "skin.join-hint");
+        updates.notify(player);
     }
 
     @EventHandler
@@ -91,96 +165,16 @@ public final class OfflineSkins extends JavaPlugin implements Listener {
         withoutSkin.remove(event.getPlayer().getUniqueId());
     }
 
-    /** input == null: vuelve a leer skins/&lt;nombre&gt;.png. Si no, nombre premium o enlace que reemplaza la imagen. */
-    private int changeSkin(CommandSender sender, Player target, String input, boolean checkCooldown) {
-        UUID id = target.getUniqueId();
-        if (checkCooldown && !sender.hasPermission("kzss.bypass.cooldown")) {
-            long cooldownMs = getConfig().getLong("cooldown-seconds", 300) * 1000;
-            long left = lastChange.getOrDefault(id, 0L) + cooldownMs - System.currentTimeMillis();
-            if (left > 0) {
-                send(sender, NamedTextColor.RED, "Espera " + (left / 1000 + 1) + "s para volver a cambiar tu skin.");
-                return 0;
-            }
-            lastChange.put(id, System.currentTimeMillis());
+    /** The plugin used to be called KZSSkins: keep the skins of servers that already used it. */
+    private void migrateLegacyFolder() {
+        Path legacy = getDataFolder().toPath().resolveSibling("KZSSkins");
+        Path target = getDataFolder().toPath();
+        if (!Files.isDirectory(legacy) || Files.exists(target)) return;
+        try {
+            Files.move(legacy, target);
+            getLogger().info("Moved plugins/KZSSkins to plugins/OfflineSkins");
+        } catch (IOException e) {
+            getLogger().warning("Could not move plugins/KZSSkins: " + e.getMessage());
         }
-        send(sender, NamedTextColor.GRAY, "Procesando skin de " + target.getName() + "...");
-        skins.executor.execute(() -> {
-            try {
-                Textures textures = input == null ? skins.load(target.getName(), true) : skins.set(target.getName(), input);
-                if (textures == null) {
-                    lastChange.remove(id);
-                    send(sender, NamedTextColor.RED, target.getName() + " todavía no tiene skin guardada.");
-                    help(sender);
-                    return;
-                }
-                skins.apply(target, textures);
-                send(sender, NamedTextColor.GREEN, "Skin de " + target.getName() + " actualizada.");
-            } catch (IOException e) {
-                lastChange.remove(id); // un error no debe costarle el cooldown al jugador
-                send(sender, NamedTextColor.RED, e.getMessage());
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        });
-        return Command.SINGLE_SUCCESS;
-    }
-
-    private void registerCommands() {
-        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
-            Commands commands = event.registrar();
-
-            commands.register(Commands.literal("skin")
-                    .requires(s -> s.getSender() instanceof Player && s.getSender().hasPermission("kzss.use"))
-                    .executes(ctx -> {
-                        help(ctx.getSource().getSender());
-                        return Command.SINGLE_SUCCESS;
-                    })
-                    .then(Commands.literal("update").executes(ctx -> {
-                        Player player = (Player) ctx.getSource().getSender();
-                        return changeSkin(player, player, null, true);
-                    }))
-                    .then(Commands.argument("nombre o enlace", StringArgumentType.greedyString()).executes(ctx -> {
-                        Player player = (Player) ctx.getSource().getSender();
-                        return changeSkin(player, player, StringArgumentType.getString(ctx, "nombre o enlace"), true);
-                    }))
-                    .build(), "Cambia tu skin: /skin <nombre premium o enlace>");
-
-            commands.register(Commands.literal("kzss")
-                    .requires(s -> s.getSender().hasPermission("kzss.admin"))
-                    .then(Commands.literal("update").then(Commands.argument("jugador", ArgumentTypes.player()).executes(ctx -> {
-                        Player target = ctx.getArgument("jugador", PlayerSelectorArgumentResolver.class).resolve(ctx.getSource()).getFirst();
-                        return changeSkin(ctx.getSource().getSender(), target, null, false);
-                    })))
-                    .then(Commands.literal("set").then(Commands.argument("jugador", ArgumentTypes.player())
-                            .then(Commands.argument("nombre o enlace", StringArgumentType.greedyString()).executes(ctx -> {
-                                Player target = ctx.getArgument("jugador", PlayerSelectorArgumentResolver.class).resolve(ctx.getSource()).getFirst();
-                                return changeSkin(ctx.getSource().getSender(), target, StringArgumentType.getString(ctx, "nombre o enlace"), false);
-                            }))))
-                    .then(Commands.literal("cooldown").then(Commands.argument("segundos", IntegerArgumentType.integer(0)).executes(ctx -> {
-                        int seconds = IntegerArgumentType.getInteger(ctx, "segundos");
-                        getConfig().set("cooldown-seconds", seconds);
-                        saveConfig();
-                        send(ctx.getSource().getSender(), NamedTextColor.GREEN, "Cooldown de skins: " + seconds + "s (guardado en config.yml).");
-                        return Command.SINGLE_SUCCESS;
-                    })))
-                    .then(Commands.literal("reload").executes(ctx -> {
-                        reloadConfig();
-                        send(ctx.getSource().getSender(), NamedTextColor.GREEN, "KZSSkins recargado.");
-                        return Command.SINGLE_SUCCESS;
-                    }))
-                    .build(), "Administración de KZSSkins");
-        });
-    }
-
-    private static void help(CommandSender sender) {
-        send(sender, NamedTextColor.GOLD, "Ponte una skin con /skin <nombre o enlace>:");
-        send(sender, NamedTextColor.YELLOW, " /skin Notch  → copia la skin de un jugador premium");
-        send(sender, NamedTextColor.YELLOW, " /skin https://namemc.com/skin/...  → NameMC, Skindex o un .png directo");
-        send(sender, NamedTextColor.YELLOW, " /skin update  → recarga la skin que un admin te dejó en el servidor");
-    }
-
-    // Texto plano a propósito: los mensajes de error externos no deben interpretarse como formato.
-    private static void send(CommandSender sender, NamedTextColor color, String message) {
-        sender.sendMessage(Component.text(message, color));
     }
 }
