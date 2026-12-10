@@ -5,12 +5,17 @@ import com.google.gson.JsonParser;
 import org.bukkit.entity.Player;
 
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
-/** Asks Modrinth for the newest version on startup and tells admins when they join. */
+/**
+ * Asks Modrinth for the newest version built for this server's Minecraft version
+ * (1.21.1 and 26.3 are separate lines) and tells admins when they join.
+ */
 final class UpdateChecker {
 
     static final String PROJECT = "offline-skins";
@@ -28,9 +33,10 @@ final class UpdateChecker {
             return;
         }
         String current = plugin.getPluginMeta().getVersion();
+        String gameVersions = URLEncoder.encode("[\"" + plugin.getServer().getMinecraftVersion() + "\"]", StandardCharsets.UTF_8);
         plugin.skins().executor.execute(() -> {
             try (HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build()) {
-                HttpRequest request = HttpRequest.newBuilder(URI.create("https://api.modrinth.com/v2/project/" + PROJECT + "/version"))
+                HttpRequest request = HttpRequest.newBuilder(URI.create("https://api.modrinth.com/v2/project/" + PROJECT + "/version?game_versions=" + gameVersions))
                         .timeout(Duration.ofSeconds(15))
                         .header("User-Agent", plugin.userAgent())
                         .GET().build();
@@ -56,9 +62,12 @@ final class UpdateChecker {
         }
     }
 
-    /** Compares the numbers of two versions ("1.10.0" > "1.9.2"); suffixes like "-beta" are ignored. */
+    /**
+     * Compares the plugin part of two versions ("1.10.0" > "1.9.2").
+     * Anything after '-' or '+' ("-beta", "+1.21.1") is ignored.
+     */
     static boolean isNewer(String candidate, String current) {
-        String[] a = candidate.split("[^0-9]+"), b = current.split("[^0-9]+");
+        String[] a = candidate.replaceFirst("[-+].*", "").split("[^0-9]+"), b = current.replaceFirst("[-+].*", "").split("[^0-9]+");
         for (int i = 0; i < Math.max(a.length, b.length); i++) {
             int x = i < a.length && !a[i].isEmpty() ? Integer.parseInt(a[i]) : 0;
             int y = i < b.length && !b[i].isEmpty() ? Integer.parseInt(b[i]) : 0;
