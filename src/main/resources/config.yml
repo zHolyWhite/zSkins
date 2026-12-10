@@ -1,0 +1,18 @@
+# KZSSkins - skins para servidores offline (Paper 26.3, con o sin Velocity/BungeeCord)
+#
+# Cada jugador tiene su skin en <storage-folder>/skins/<NombreExacto>.png
+# Para cambiarla solo se reemplaza la imagen, nunca el nombre del archivo.
+#   - El jugador: /skin <nombre premium o enlace de NameMC, Skindex o un .png>
+#   - Un admin: /kzss set <jugador> <nombre o enlace>, o coloca el .png en la carpeta
+#     y usa /kzss update <jugador> (o el jugador /skin update)
+
+# Segundos entre cambios de skin por jugador. También: /kzss cooldown <segundos>
+cooldown-seconds: 300
+
+# API key de https://account.mineskin.org/keys (opcional, pero da más skins por minuto).
+mineskin-api-key: ""
+
+# Carpeta donde se guardan skins/ y cache/. Vacío = carpeta de este plugin.
+# Red con Velocity/BungeeCord: instala KZSSkins en cada Paper y pon aquí la MISMA ruta
+# absoluta en todos (ej. /srv/red/kzsskins) para que la skin siga al jugador entre servidores.
+storage-folder: ""

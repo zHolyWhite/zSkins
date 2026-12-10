@@ -1,0 +1,19 @@
+name: KZSSkins
+version: '${version}'
+description: Skins por PNG para servidores offline (KozzSMPSkins)
+
+main: org.zhw.kzsskins.KZSS
+api-version: '26.3'
+
+authors: [ zHolyWhite ]
+
+permissions:
+  kzss.use:
+    description: Usar /skin <nombre o enlace> y /skin update
+    default: true
+  kzss.admin:
+    description: Usar /kzss (set, update, cooldown, reload)
+    default: op
+  kzss.bypass.cooldown:
+    description: Cambiar de skin sin esperar el cooldown
+    default: op
