@@ -1,15 +1,15 @@
-# OfflineSkins - skins for offline-mode Paper servers (with or without Velocity/BungeeCord)
+# zSkins - skins for offline-mode Paper servers (with or without Velocity/BungeeCord)
 #
 # Every player has their skin in <storage-folder>/skins/<ExactName>.png
 # Changing it only replaces the image, never the file name.
 #   - Players: /skin <premium name or NameMC/Skindex/.png link>, or the /skins menu
-#   - Admins: /offlineskins set <player> <name or link>, or drop the .png in the folder
-#     and run /offlineskins update <player> (or the player runs /skin update)
+#   - Admins: /zskins set <player> <name or link>, or drop the .png in the folder
+#     and run /zskins update <player> (or the player runs /skin update)
 
 # Language of the messages: en, es (files in lang/, you can edit them or add your own).
 language: en
 
-# Seconds a player waits between skin changes. Also: /offlineskins cooldown <seconds>
+# Seconds a player waits between skin changes. Also: /zskins cooldown <seconds>
 cooldown-seconds: 300
 
 # Skins kept in each player's /skins menu (favorites are never removed). Max 36.
@@ -22,8 +22,8 @@ join-hint: true
 mineskin-api-key: ""
 
 # Folder for skins/, cache/, library/ and players/. Empty = this plugin's folder.
-# Velocity/BungeeCord network: install OfflineSkins on every Paper server and set the SAME
-# absolute path on all of them (e.g. /srv/network/offlineskins) so skins follow players.
+# Velocity/BungeeCord network: install zSkins on every Paper server and set the SAME
+# absolute path on all of them (e.g. /srv/network/zskins) so skins follow players.
 storage-folder: ""
 
 # Tell admins when a new version is on Modrinth.

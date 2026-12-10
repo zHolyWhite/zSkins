@@ -1,20 +1,20 @@
-name: OfflineSkins
+name: zSkins
 version: '${version}'
 description: Skins for offline-mode servers from premium names, NameMC, Skindex or PNG links, with a history menu.
-website: https://modrinth.com/plugin/offline-skins
+website: https://modrinth.com/plugin/zskins
 
-main: org.zhw.offlineskins.OfflineSkins
+main: org.zhw.zskins.ZSkins
 api-version: '26.3'
 
 authors: [ zHolyWhite ]
 
 permissions:
-  offlineskins.use:
+  zskins.use:
     description: /skin, /skins and their subcommands
     default: true
-  offlineskins.admin:
-    description: /offlineskins (set, update, clear, info, cooldown, reload) and update notices
+  zskins.admin:
+    description: /zskins (set, update, clear, info, cooldown, reload) and update notices
     default: op
-  offlineskins.bypass.cooldown:
+  zskins.bypass.cooldown:
     description: Change skins without waiting for the cooldown
     default: op

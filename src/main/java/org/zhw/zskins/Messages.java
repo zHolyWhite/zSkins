@@ -1,4 +1,4 @@
-package org.zhw.offlineskins;
+package org.zhw.zskins;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Texts from plugins/OfflineSkins/lang/messages_&lt;language&gt;.yml in MiniMessage format.
+ * Texts from plugins/zSkins/lang/messages_&lt;language&gt;.yml in MiniMessage format.
  * Keys missing from an old file fall back to the copy bundled in the jar.
  */
 final class Messages {
@@ -26,10 +26,10 @@ final class Messages {
     static final List<String> BUNDLED = List.of("en", "es");
     private static final MiniMessage MINI = MiniMessage.miniMessage();
 
-    private final OfflineSkins plugin;
+    private final ZSkins plugin;
     private YamlConfiguration lang = new YamlConfiguration();
 
-    Messages(OfflineSkins plugin) {
+    Messages(ZSkins plugin) {
         this.plugin = plugin;
     }
 

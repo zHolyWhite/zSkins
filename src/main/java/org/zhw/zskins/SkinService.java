@@ -1,4 +1,4 @@
-package org.zhw.offlineskins;
+package org.zhw.zskins;
 
 import com.destroystokyo.paper.profile.PlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;
@@ -6,9 +6,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.bukkit.entity.Player;
-import org.zhw.offlineskins.MineSkinClient.Generated;
-import org.zhw.offlineskins.MineSkinClient.Textures;
-import org.zhw.offlineskins.SkinHistory.Entry;
+import org.zhw.zskins.MineSkinClient.Generated;
+import org.zhw.zskins.MineSkinClient.Textures;
+import org.zhw.zskins.SkinHistory.Entry;
 
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
@@ -65,16 +65,16 @@ final class SkinService {
     /** What the player typed: a premium account (name or UUID) or a link to an image, plus optional arms. */
     record Source(String premium, String imageUrl, String variant) {}
 
-    /** What /offlineskins info shows. Any field may be null. */
+    /** What /zskins info shows. Any field may be null. */
     record Info(boolean hasFile, String variant, Entry last) {}
 
     final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
-    private final OfflineSkins plugin;
+    private final ZSkins plugin;
     private final MineSkinClient mineSkin;
     private final SkinHistory history;
 
-    SkinService(OfflineSkins plugin, MineSkinClient mineSkin, SkinHistory history) {
+    SkinService(ZSkins plugin, MineSkinClient mineSkin, SkinHistory history) {
         this.plugin = plugin;
         this.mineSkin = mineSkin;
         this.history = history;
@@ -372,7 +372,7 @@ final class SkinService {
     // Write to a temp file and move it: another server of the network never reads a half-written file.
     static void writeAtomic(Path target, byte[] data) throws IOException {
         Files.createDirectories(target.getParent());
-        Path tmp = Files.createTempFile(target.getParent(), "offlineskins", ".tmp");
+        Path tmp = Files.createTempFile(target.getParent(), "zskins", ".tmp");
         try {
             Files.write(tmp, data);
             Files.move(tmp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);

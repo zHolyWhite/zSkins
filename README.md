@@ -1,4 +1,4 @@
-# OfflineSkins
+# zSkins
 
 Skins for **offline-mode** Paper servers. Every player gets their own PNG on the server, and it works behind Velocity and BungeeCord.
 
@@ -18,27 +18,27 @@ Skins for **offline-mode** Paper servers. Every player gets their own PNG on the
 
 ## How it works
 
-Minecraft only shows skins signed by Mojang. OfflineSkins signs custom images with [MineSkin](https://mineskin.org) and copies premium skins straight from Mojang. Then it saves the PNG on your server, so you always keep the original files.
+Minecraft only shows skins signed by Mojang. zSkins signs custom images with [MineSkin](https://mineskin.org) and copies premium skins straight from Mojang. Then it saves the PNG on your server, so you always keep the original files.
 
 ## Commands
 
 | Command | Permission | Description |
 |---|---|---|
-| `/skin` or `/skins` | `offlineskins.use` (everyone) | Open the skins menu |
-| `/skin <name or link> [slim\|classic]` | `offlineskins.use` | Change your skin |
-| `/skin update` | `offlineskins.use` | Reload the PNG an admin left for you |
-| `/skin clear` | `offlineskins.use` | Go back to the default skin |
-| `/skin help` | `offlineskins.use` | Show the help |
-| `/offlineskins set <player> <name or link>` | `offlineskins.admin` (op) | Change someone's skin |
-| `/offlineskins update\|clear\|info <player>` | `offlineskins.admin` | Manage a player's skin |
-| `/offlineskins cooldown <seconds>` | `offlineskins.admin` | Change the cooldown in game |
-| `/offlineskins reload` | `offlineskins.admin` | Reload config and messages |
-| — | `offlineskins.bypass.cooldown` (op) | No cooldown |
+| `/skin` or `/skins` | `zskins.use` (everyone) | Open the skins menu |
+| `/skin <name or link> [slim\|classic]` | `zskins.use` | Change your skin |
+| `/skin update` | `zskins.use` | Reload the PNG an admin left for you |
+| `/skin clear` | `zskins.use` | Go back to the default skin |
+| `/skin help` | `zskins.use` | Show the help |
+| `/zskins set <player> <name or link>` | `zskins.admin` (op) | Change someone's skin |
+| `/zskins update\|clear\|info <player>` | `zskins.admin` | Manage a player's skin |
+| `/zskins cooldown <seconds>` | `zskins.admin` | Change the cooldown in game |
+| `/zskins reload` | `zskins.admin` | Reload config and messages |
+| — | `zskins.bypass.cooldown` (op) | No cooldown |
 
 ## Installation
 
 1. Requires **Paper 26.3** and **Java 25**.
-2. Put `OfflineSkins.jar` in `plugins/` and restart.
+2. Put `zSkins.jar` in `plugins/` and restart.
 3. Optional: get a free key at [account.mineskin.org](https://account.mineskin.org/keys) and set `mineskin-api-key` in `config.yml` for more skins per minute.
 4. Set `language: es` for Spanish.
 
@@ -47,7 +47,7 @@ Minecraft only shows skins signed by Mojang. OfflineSkins signs custom images wi
 ## Files
 
 ```
-plugins/OfflineSkins/
+plugins/zSkins/
 ├── config.yml
 ├── lang/messages_en.yml, messages_es.yml
 ├── skins/<Name>.png      ← the skin each player wears
@@ -58,12 +58,12 @@ plugins/OfflineSkins/
 
 ## Code
 
-Every class starts with a comment explaining what it does. Start with `OfflineSkins.java` and follow from there:
+Every class starts with a comment explaining what it does. Start with `ZSkins.java` and follow from there:
 
 | Class | Role |
 |---|---|
-| `OfflineSkins` | Entry point: startup, login skins, cooldown |
-| `SkinCommands` | `/skin` and `/offlineskins` |
+| `ZSkins` | Entry point: startup, login skins, cooldown |
+| `SkinCommands` | `/skin` and `/zskins` |
 | `SkinService` | Reads, signs, saves and applies skins |
 | `MineSkinClient` | Talks to the MineSkin API |
 | `SkinHistory` | Each player's saved skins and favorites |

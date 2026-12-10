@@ -1,4 +1,4 @@
-package org.zhw.offlineskins;
+package org.zhw.zskins;
 
 import com.destroystokyo.paper.profile.PlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;
@@ -17,8 +17,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.jetbrains.annotations.NotNull;
-import org.zhw.offlineskins.MineSkinClient.Textures;
-import org.zhw.offlineskins.SkinHistory.Entry;
+import org.zhw.zskins.MineSkinClient.Textures;
+import org.zhw.zskins.SkinHistory.Entry;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -49,11 +49,11 @@ final class SkinMenu implements InventoryHolder {
 
     private record Shown(Entry entry, Textures textures) {}
 
-    private final OfflineSkins plugin;
+    private final ZSkins plugin;
     private final Inventory inventory;
     private final Map<Integer, String> hashBySlot = new HashMap<>();
 
-    private SkinMenu(OfflineSkins plugin, Player player, List<Shown> shown, String currentHash) {
+    private SkinMenu(ZSkins plugin, Player player, List<Shown> shown, String currentHash) {
         this.plugin = plugin;
         Messages messages = plugin.messages();
         this.inventory = Bukkit.createInventory(this, SIZE, messages.get("menu.title"));
@@ -81,7 +81,7 @@ final class SkinMenu implements InventoryHolder {
         inventory.setItem(SLOT_CLOSE, item(Material.DARK_OAK_DOOR, messages.item("menu.close.name"), List.of()));
     }
 
-    static void open(OfflineSkins plugin, Player player) {
+    static void open(ZSkins plugin, Player player) {
         String name = player.getName();
         plugin.skins().executor.execute(() -> {
             try {

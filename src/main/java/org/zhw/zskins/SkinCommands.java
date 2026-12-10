@@ -1,4 +1,4 @@
-package org.zhw.offlineskins;
+package org.zhw.zskins;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -15,7 +15,7 @@ import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSele
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.zhw.offlineskins.SkinService.Info;
+import org.zhw.zskins.SkinService.Info;
 
 import java.io.IOException;
 import java.time.Instant;
@@ -25,28 +25,28 @@ import java.util.concurrent.CompletableFuture;
 
 /**
  * Player: /skin [name or link [slim|classic]] | update | clear | help | menu  (alias /skins)
- * Admin:  /offlineskins set|update|clear|info|cooldown|reload  (alias /oskins)
+ * Admin:  /zskins set|update|clear|info|cooldown|reload  
  */
 final class SkinCommands {
 
     private static final String INPUT = "name or link";
 
-    private final OfflineSkins plugin;
+    private final ZSkins plugin;
 
-    SkinCommands(OfflineSkins plugin) {
+    SkinCommands(ZSkins plugin) {
         this.plugin = plugin;
     }
 
     void register() {
         plugin.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             event.registrar().register(playerCommand(), "Change your skin: /skin <premium name or link>", List.of("skins"));
-            event.registrar().register(adminCommand(), "OfflineSkins administration", List.of("oskins"));
+            event.registrar().register(adminCommand(), "ZSkins administration", List.of());
         });
     }
 
     private LiteralCommandNode<CommandSourceStack> playerCommand() {
         return Commands.literal("skin")
-                .requires(s -> s.getSender() instanceof Player && s.getSender().hasPermission(OfflineSkins.PERM_USE))
+                .requires(s -> s.getSender() instanceof Player && s.getSender().hasPermission(ZSkins.PERM_USE))
                 .executes(ctx -> openMenu(player(ctx)))
                 .then(Commands.literal("menu").executes(ctx -> openMenu(player(ctx))))
                 .then(Commands.literal("help").executes(ctx -> {
@@ -75,8 +75,8 @@ final class SkinCommands {
     }
 
     private LiteralCommandNode<CommandSourceStack> adminCommand() {
-        return Commands.literal("offlineskins")
-                .requires(s -> s.getSender().hasPermission(OfflineSkins.PERM_ADMIN))
+        return Commands.literal("zskins")
+                .requires(s -> s.getSender().hasPermission(ZSkins.PERM_ADMIN))
                 .executes(ctx -> {
                     plugin.messages().send(ctx.getSource().getSender(), "admin-help");
                     return Command.SINGLE_SUCCESS;
