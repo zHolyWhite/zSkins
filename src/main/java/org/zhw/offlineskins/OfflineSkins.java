@@ -21,6 +21,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Plugin entry point: loads the config, wires the other classes together, applies skins when players
+ * log in (from the signature cache, before they spawn) and runs every skin change with its cooldown.
+ */
 public final class OfflineSkins extends JavaPlugin implements Listener {
 
     static final String PERM_USE = "offlineskins.use";

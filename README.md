@@ -56,6 +56,22 @@ plugins/OfflineSkins/
 └── players/<Name>.json   ← each player's history and favorites
 ```
 
+## Code
+
+Every class starts with a comment explaining what it does. Start with `OfflineSkins.java` and follow from there:
+
+| Class | Role |
+|---|---|
+| `OfflineSkins` | Entry point: startup, login skins, cooldown |
+| `SkinCommands` | `/skin` and `/offlineskins` |
+| `SkinService` | Reads, signs, saves and applies skins |
+| `MineSkinClient` | Talks to the MineSkin API |
+| `SkinHistory` | Each player's saved skins and favorites |
+| `SkinMenu` | The `/skins` menu |
+| `Messages` | Language files (MiniMessage) |
+| `UpdateChecker` | New version notices from Modrinth |
+| `SkinException` | Errors shown to players in their language |
+
 ## Building
 
 ```
@@ -77,5 +93,7 @@ Skins para servidores Paper en **modo offline**. Cada jugador tiene su propio PN
 - **Brazos finos o clásicos** detectados solos, o forzados con `/skin <enlace> slim`.
 - **Español e inglés**, con todos los mensajes editables (MiniMessage).
 - **Aviso de versiones nuevas** desde Modrinth para los admins.
+
+Dentro del código, cada clase empieza con un comentario que explica qué hace (ver la tabla de la sección *Code*).
 
 Instalación: Paper 1.21.1 y Java 21 (hay otra versión para Paper 26.3), el jar en `plugins/`, y `language: es` en `config.yml`. En redes con proxy, instálalo en cada Paper con la misma ruta absoluta en `storage-folder`.
