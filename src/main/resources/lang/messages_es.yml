@@ -1,0 +1,122 @@
+# OfflineSkins - mensajes en español (formato MiniMessage: https://docs.advntr.dev/minimessage/format)
+# <prefix> se reemplaza por el valor de "prefix".
+
+prefix: "<gradient:#5ee7df:#b490ca><bold>OfflineSkins</bold></gradient> <dark_gray>»</dark_gray> "
+
+help:
+  - "<prefix><gold>Cambia tu skin con <yellow>/skin <nombre o enlace></yellow>"
+  - " <yellow>/skin Notch</yellow> <gray>→ copia la skin de un jugador premium"
+  - " <yellow>/skin https://namemc.com/skin/...</yellow> <gray>→ NameMC, Skindex o un .png directo"
+  - " <yellow>/skin <enlace> slim</yellow> <gray>→ fuerza brazos finos (slim) o clásicos (classic)"
+  - " <yellow>/skins</yellow> <gray>→ menú con tus skins guardadas"
+  - " <yellow>/skin update</yellow> <gray>→ recarga la skin que un admin te dejó en el servidor"
+  - " <yellow>/skin clear</yellow> <gray>→ vuelve a la skin por defecto"
+
+admin-help:
+  - "<prefix><gold>Comandos de administración"
+  - " <yellow>/offlineskins set <jugador> <nombre o enlace></yellow>"
+  - " <yellow>/offlineskins update <jugador></yellow> <gray>→ vuelve a aplicar skins/<jugador>.png"
+  - " <yellow>/offlineskins clear <jugador></yellow>"
+  - " <yellow>/offlineskins info <jugador></yellow>"
+  - " <yellow>/offlineskins cooldown <segundos></yellow>"
+  - " <yellow>/offlineskins reload</yellow>"
+
+skin:
+  processing: "<prefix><gray>Procesando la skin de <white><player></white>..."
+  applied: "<prefix><green>Skin de <white><player></white> actualizada."
+  cleared: "<prefix><green><white><player></white> ahora usa la skin por defecto."
+  none: "<prefix><red><white><player></white> todavía no tiene skin guardada. Usa <yellow>/skin help</yellow>."
+  cooldown: "<prefix><red>Espera <white><seconds>s</white> para volver a cambiar tu skin."
+  join-hint: "<prefix><gray>Todavía no tienes skin. Usa <yellow>/skin <nombre premium o enlace></yellow> o abre <yellow>/skins</yellow>."
+
+error:
+  invalid-input: "<prefix><red>Escribe el nombre de un jugador premium o un enlace a una skin."
+  invalid-name: "<prefix><red>Este nombre no puede guardar skins (letras, números y _, de 3 a 16 caracteres)."
+  namemc-link: "<prefix><red>Usa el enlace de una skin o de un perfil de NameMC."
+  skindex-link: "<prefix><red>Usa el enlace de una skin de Skindex (minecraftskins.com/skin/...)."
+  link-failed: "<prefix><red>No pude sacar una skin de ese enlace <gray>(<error>)</gray>. Prueba con el enlace de descarga del .png o con el nombre de un jugador premium."
+  premium-not-found: "<prefix><red>No existe ningún jugador premium llamado <white><name></white>."
+  default-skin: "<prefix><red><white><name></white> usa la skin por defecto de Minecraft."
+  too-big: "<prefix><red>La imagen pesa más de 256 KB."
+  not-image: "<prefix><red>El archivo no es una imagen."
+  not-png: "<prefix><red>La skin debe ser PNG."
+  bad-size: "<prefix><red>La skin debe medir 64x64 o 64x32 (mide <width>x<height>)."
+  service-busy: "<prefix><red><service> está saturado, intenta en un minuto."
+  service-http: "<prefix><red><service> respondió HTTP <code>."
+  mineskin: "<prefix><red>MineSkin: <error>"
+  mineskin-timeout: "<prefix><red>MineSkin tardó demasiado, intenta de nuevo."
+  unexpected: "<prefix><red>Respuesta inesperada: la skin no está alojada en Mojang."
+  history-missing: "<prefix><red>Esa skin ya no está guardada en el servidor."
+  network: "<prefix><red>Error de conexión: <error>"
+
+admin:
+  cooldown-set: "<prefix><green>Cooldown de skins: <white><seconds>s</white> (guardado en config.yml)."
+  reloaded: "<prefix><green>Configuración y mensajes recargados."
+  info:
+    - "<prefix><gold>Skin de <player>"
+    - " <gray>PNG guardado: <white><file>"
+    - " <gray>Brazos: <white><variant>"
+    - " <gray>Origen: <white><source>"
+    - " <gray>Cambiada: <white><date>"
+    - " <gray>Cooldown: <white><cooldown>"
+  answer-yes: "sí"
+  answer-no: "no"
+  unknown: "desconocido"
+  ready: "listo"
+
+menu:
+  title: "<dark_gray>Tus skins"
+  entry:
+    name: "<gold>Skin #<number>"
+    favorite: "<gold>★ Favorita"
+    current: "<green>✔ La llevas puesta"
+    lore:
+      - "<gray>Origen: <white><source>"
+      - "<gray>Brazos: <white><variant>"
+      - "<gray>Guardada: <white><date>"
+      - ""
+      - "<yellow>Clic izquierdo <gray>→ ponértela"
+      - "<yellow>Clic derecho <gray>→ marcar/quitar favorita"
+      - "<yellow>Shift + clic <gray>→ quitar de la lista"
+  current:
+    name: "<gold><player>"
+    with-skin:
+      - "<gray>Esta es la skin que llevas puesta."
+    without-skin:
+      - "<gray>Estás usando la skin por defecto."
+  empty:
+    name: "<yellow>Aún no tienes skins guardadas"
+    lore:
+      - "<gray>Usa <white>/skin <nombre premium o enlace></white>"
+      - "<gray>y aparecerá aquí."
+  help:
+    name: "<aqua>¿Cómo cambio mi skin?"
+    lore:
+      - "<gray>Clic para ver los comandos."
+  clear:
+    name: "<red>Quitar skin"
+    lore:
+      - "<gray>Vuelve a la skin por defecto."
+  reload:
+    name: "<green>Recargar desde el servidor"
+    lore:
+      - "<gray>Usa el PNG que un admin te dejó."
+  close:
+    name: "<red>Cerrar"
+  favorite-added: "<prefix><gold>Añadida a favoritas. Las favoritas nunca se borran solas."
+  favorite-removed: "<prefix><gray>Quitada de favoritas."
+  removed: "<prefix><gray>Quitada de tu lista."
+
+source:
+  premium: "premium <value>"
+  link: "<value>"
+  file: "archivo en el servidor"
+  copy: "copiada de <value>"
+  unknown: "desconocido"
+
+variant:
+  slim: "fino (slim)"
+  classic: "clásico"
+
+update:
+  available: "<prefix><yellow>Hay una versión nueva de OfflineSkins: <white><version></white> (tienes <current>). <click:open_url:'https://modrinth.com/plugin/offline-skins'><aqua><u>Descargar</u></aqua></click>"

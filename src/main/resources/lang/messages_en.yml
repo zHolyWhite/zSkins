@@ -1,0 +1,122 @@
+# OfflineSkins - English messages (MiniMessage format: https://docs.advntr.dev/minimessage/format)
+# <prefix> is replaced by the "prefix" value below.
+
+prefix: "<gradient:#5ee7df:#b490ca><bold>OfflineSkins</bold></gradient> <dark_gray>»</dark_gray> "
+
+help:
+  - "<prefix><gold>Change your skin with <yellow>/skin <name or link></yellow>"
+  - " <yellow>/skin Notch</yellow> <gray>→ copy a premium player's skin"
+  - " <yellow>/skin https://namemc.com/skin/...</yellow> <gray>→ NameMC, Skindex or a direct .png"
+  - " <yellow>/skin <link> slim</yellow> <gray>→ force slim or classic arms"
+  - " <yellow>/skins</yellow> <gray>→ menu with your saved skins"
+  - " <yellow>/skin update</yellow> <gray>→ reload the skin an admin left on the server"
+  - " <yellow>/skin clear</yellow> <gray>→ go back to the default skin"
+
+admin-help:
+  - "<prefix><gold>Admin commands"
+  - " <yellow>/offlineskins set <player> <name or link></yellow>"
+  - " <yellow>/offlineskins update <player></yellow> <gray>→ reapply skins/<player>.png"
+  - " <yellow>/offlineskins clear <player></yellow>"
+  - " <yellow>/offlineskins info <player></yellow>"
+  - " <yellow>/offlineskins cooldown <seconds></yellow>"
+  - " <yellow>/offlineskins reload</yellow>"
+
+skin:
+  processing: "<prefix><gray>Processing <white><player></white>'s skin..."
+  applied: "<prefix><green><white><player></white>'s skin was updated."
+  cleared: "<prefix><green><white><player></white> now uses the default skin."
+  none: "<prefix><red><white><player></white> has no saved skin yet. Use <yellow>/skin help</yellow>."
+  cooldown: "<prefix><red>Wait <white><seconds>s</white> before changing your skin again."
+  join-hint: "<prefix><gray>You don't have a skin yet. Use <yellow>/skin <premium name or link></yellow> or open <yellow>/skins</yellow>."
+
+error:
+  invalid-input: "<prefix><red>Type a premium player's name or a link to a skin."
+  invalid-name: "<prefix><red>This name can't store skins (letters, numbers and _, 3-16 characters)."
+  namemc-link: "<prefix><red>Use the link of a NameMC skin or profile."
+  skindex-link: "<prefix><red>Use the link of a Skindex skin (minecraftskins.com/skin/...)."
+  link-failed: "<prefix><red>Couldn't get a skin from that link <gray>(<error>)</gray>. Try the direct .png download link or a premium player's name."
+  premium-not-found: "<prefix><red>There is no premium player called <white><name></white>."
+  default-skin: "<prefix><red><white><name></white> uses Minecraft's default skin."
+  too-big: "<prefix><red>The image is larger than 256 KB."
+  not-image: "<prefix><red>The file is not an image."
+  not-png: "<prefix><red>The skin must be a PNG."
+  bad-size: "<prefix><red>The skin must be 64x64 or 64x32 (it is <width>x<height>)."
+  service-busy: "<prefix><red><service> is busy, try again in a minute."
+  service-http: "<prefix><red><service> answered with HTTP <code>."
+  mineskin: "<prefix><red>MineSkin: <error>"
+  mineskin-timeout: "<prefix><red>MineSkin took too long, try again."
+  unexpected: "<prefix><red>Unexpected answer: the skin is not hosted by Mojang."
+  history-missing: "<prefix><red>That skin is no longer stored on the server."
+  network: "<prefix><red>Connection error: <error>"
+
+admin:
+  cooldown-set: "<prefix><green>Skin cooldown set to <white><seconds>s</white> (saved in config.yml)."
+  reloaded: "<prefix><green>Configuration and messages reloaded."
+  info:
+    - "<prefix><gold><player>'s skin"
+    - " <gray>Saved PNG: <white><file>"
+    - " <gray>Arms: <white><variant>"
+    - " <gray>Source: <white><source>"
+    - " <gray>Changed: <white><date>"
+    - " <gray>Cooldown: <white><cooldown>"
+  answer-yes: "yes"
+  answer-no: "no"
+  unknown: "unknown"
+  ready: "ready"
+
+menu:
+  title: "<dark_gray>Your skins"
+  entry:
+    name: "<gold>Skin #<number>"
+    favorite: "<gold>★ Favorite"
+    current: "<green>✔ Wearing it now"
+    lore:
+      - "<gray>Source: <white><source>"
+      - "<gray>Arms: <white><variant>"
+      - "<gray>Saved: <white><date>"
+      - ""
+      - "<yellow>Left click <gray>→ wear it"
+      - "<yellow>Right click <gray>→ toggle favorite"
+      - "<yellow>Shift + click <gray>→ remove from the list"
+  current:
+    name: "<gold><player>"
+    with-skin:
+      - "<gray>This is the skin you are wearing."
+    without-skin:
+      - "<gray>You are using the default skin."
+  empty:
+    name: "<yellow>No saved skins yet"
+    lore:
+      - "<gray>Use <white>/skin <premium name or link></white>"
+      - "<gray>and it will show up here."
+  help:
+    name: "<aqua>How do I change my skin?"
+    lore:
+      - "<gray>Click to see the commands."
+  clear:
+    name: "<red>Remove skin"
+    lore:
+      - "<gray>Go back to the default skin."
+  reload:
+    name: "<green>Reload from the server"
+    lore:
+      - "<gray>Use the PNG an admin left for you."
+  close:
+    name: "<red>Close"
+  favorite-added: "<prefix><gold>Added to favorites. Favorites are never removed automatically."
+  favorite-removed: "<prefix><gray>Removed from favorites."
+  removed: "<prefix><gray>Removed from your list."
+
+source:
+  premium: "premium <value>"
+  link: "<value>"
+  file: "file on the server"
+  copy: "copied from <value>"
+  unknown: "unknown"
+
+variant:
+  slim: "slim"
+  classic: "classic"
+
+update:
+  available: "<prefix><yellow>OfflineSkins <white><version></white> is available (you have <current>). <click:open_url:'https://modrinth.com/plugin/offline-skins'><aqua><u>Download</u></aqua></click>"
