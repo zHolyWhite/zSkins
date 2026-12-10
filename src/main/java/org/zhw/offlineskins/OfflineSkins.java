@@ -1,4 +1,4 @@
-package org.zhw.kzsskins;
+package org.zhw.offlineskins;
 
 import com.destroystokyo.paper.profile.PlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;
@@ -20,7 +20,7 @@ import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.zhw.kzsskins.MineSkinClient.Textures;
+import org.zhw.offlineskins.MineSkinClient.Textures;
 
 import java.io.IOException;
 import java.util.Map;
@@ -28,7 +28,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-public final class KZSS extends JavaPlugin implements Listener {
+public final class OfflineSkins extends JavaPlugin implements Listener {
 
     private final Map<UUID, Long> lastChange = new ConcurrentHashMap<>();
     private final Set<UUID> pendingGeneration = ConcurrentHashMap.newKeySet();
@@ -53,7 +53,7 @@ public final class KZSS extends JavaPlugin implements Listener {
     }
 
     String userAgent() {
-        return "KZSSkins/" + getPluginMeta().getVersion();
+        return "OfflineSkins/" + getPluginMeta().getVersion();
     }
 
     // Se aplica antes de entrar: el jugador aparece ya con su skin y no hay que reenviarlo a nadie.

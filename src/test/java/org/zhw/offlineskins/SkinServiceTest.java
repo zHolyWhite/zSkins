@@ -1,4 +1,4 @@
-package org.zhw.kzsskins;
+package org.zhw.offlineskins;
 
 import org.junit.jupiter.api.Test;
 

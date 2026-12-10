@@ -1,4 +1,4 @@
-package org.zhw.kzsskins;
+package org.zhw.offlineskins;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;

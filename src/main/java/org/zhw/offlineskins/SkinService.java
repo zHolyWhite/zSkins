@@ -1,4 +1,4 @@
-package org.zhw.kzsskins;
+package org.zhw.offlineskins;
 
 import com.destroystokyo.paper.profile.PlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;
@@ -6,8 +6,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.bukkit.entity.Player;
-import org.zhw.kzsskins.MineSkinClient.Generated;
-import org.zhw.kzsskins.MineSkinClient.Textures;
+import org.zhw.offlineskins.MineSkinClient.Generated;
+import org.zhw.offlineskins.MineSkinClient.Textures;
 
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
@@ -57,10 +57,10 @@ final class SkinService {
 
     final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
-    private final KZSS plugin;
+    private final OfflineSkins plugin;
     private final MineSkinClient mineSkin;
 
-    SkinService(KZSS plugin, MineSkinClient mineSkin) {
+    SkinService(OfflineSkins plugin, MineSkinClient mineSkin) {
         this.plugin = plugin;
         this.mineSkin = mineSkin;
     }

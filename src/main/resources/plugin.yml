@@ -1,8 +1,8 @@
-name: KZSSkins
+name: OfflineSkins
 version: '${version}'
-description: Skins por PNG para servidores offline (KozzSMPSkins)
+description: Skins por PNG para servidores offline
 
-main: org.zhw.kzsskins.KZSS
+main: org.zhw.offlineskins.OfflineSkins
 api-version: '26.3'
 
 authors: [ zHolyWhite ]
