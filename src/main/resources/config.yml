@@ -1,18 +1,30 @@
-# KZSSkins - skins para servidores offline (Paper 26.3, con o sin Velocity/BungeeCord)
+# OfflineSkins - skins for offline-mode Paper servers (with or without Velocity/BungeeCord)
 #
-# Cada jugador tiene su skin en <storage-folder>/skins/<NombreExacto>.png
-# Para cambiarla solo se reemplaza la imagen, nunca el nombre del archivo.
-#   - El jugador: /skin <nombre premium o enlace de NameMC, Skindex o un .png>
-#   - Un admin: /kzss set <jugador> <nombre o enlace>, o coloca el .png en la carpeta
-#     y usa /kzss update <jugador> (o el jugador /skin update)
+# Every player has their skin in <storage-folder>/skins/<ExactName>.png
+# Changing it only replaces the image, never the file name.
+#   - Players: /skin <premium name or NameMC/Skindex/.png link>, or the /skins menu
+#   - Admins: /offlineskins set <player> <name or link>, or drop the .png in the folder
+#     and run /offlineskins update <player> (or the player runs /skin update)
 
-# Segundos entre cambios de skin por jugador. También: /kzss cooldown <segundos>
+# Language of the messages: en, es (files in lang/, you can edit them or add your own).
+language: en
+
+# Seconds a player waits between skin changes. Also: /offlineskins cooldown <seconds>
 cooldown-seconds: 300
 
-# API key de https://account.mineskin.org/keys (opcional, pero da más skins por minuto).
+# Skins kept in each player's /skins menu (favorites are never removed). Max 36.
+history-size: 18
+
+# Tell players without a skin how to get one when they join.
+join-hint: true
+
+# MineSkin API key from https://account.mineskin.org/keys (optional, allows more skins per minute).
 mineskin-api-key: ""
 
-# Carpeta donde se guardan skins/ y cache/. Vacío = carpeta de este plugin.
-# Red con Velocity/BungeeCord: instala KZSSkins en cada Paper y pon aquí la MISMA ruta
-# absoluta en todos (ej. /srv/red/kzsskins) para que la skin siga al jugador entre servidores.
+# Folder for skins/, cache/, library/ and players/. Empty = this plugin's folder.
+# Velocity/BungeeCord network: install OfflineSkins on every Paper server and set the SAME
+# absolute path on all of them (e.g. /srv/network/offlineskins) so skins follow players.
 storage-folder: ""
+
+# Tell admins when a new version is on Modrinth.
+update-checker: true
