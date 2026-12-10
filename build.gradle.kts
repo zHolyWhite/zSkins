@@ -9,16 +9,16 @@ repositories {
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:26.3.build.+")
+    compileOnly("io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT")
 
-    testImplementation("io.papermc.paper:paper-api:26.3.build.+")
+    testImplementation("io.papermc.paper:paper-api:1.21.1-R0.1-SNAPSHOT")
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
 }
 
 tasks {
@@ -27,13 +27,17 @@ tasks {
         options.compilerArgs.addAll(listOf("-Xlint:deprecation", "-Xlint:removal"))
     }
 
+    jar {
+        archiveVersion = "${project.version}-mc1.21.1" // tells it apart from the 26.3 jar in releases
+    }
+
     test {
         useJUnitPlatform()
     }
 
     runServer {
         // Your plugin's jar is used automatically.
-        minecraftVersion("26.3")
+        minecraftVersion("1.21.1")
         jvmArgs("-Xms2G", "-Xmx2G")
     }
 

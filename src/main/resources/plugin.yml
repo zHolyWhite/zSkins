@@ -4,7 +4,7 @@ description: Skins for offline-mode servers from premium names, NameMC, Skindex 
 website: https://modrinth.com/plugin/offline-skins
 
 main: org.zhw.offlineskins.OfflineSkins
-api-version: '26.3'
+api-version: '1.21'
 
 authors: [ zHolyWhite ]
 
