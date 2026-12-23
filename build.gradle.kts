@@ -69,8 +69,8 @@ tasks {
     }
 
     reobfJar {
-        // The Minecraft version tells it apart from the 1.21.1 and 26.3 jars in releases
-        outputJar = layout.buildDirectory.file("libs/zSkins-${project.version}-mc1.20.1.jar")
+        // Tells it apart from the Paper jars in releases
+        outputJar = layout.buildDirectory.file("libs/zSkins-${project.version}-mc1.20.1-spigot.jar")
     }
 
     assemble {

@@ -34,7 +34,8 @@ I made it for my own server because I wanted something simple: no database and n
 1. Download the jar for your server version:
    - Paper 26.3: `zSkins-x.x.x-mc26.3.jar` (Java 25)
    - Paper 1.21.1: `zSkins-x.x.x-mc1.21.1.jar` (Java 21)
-   - Paper, Spigot or Arclight 1.20.1: `zSkins-x.x.x-mc1.20.1.jar` (Java 17)
+   - Paper 1.20.1: `zSkins-x.x.x-mc1.20.1.jar` (Java 17)
+   - Spigot or Arclight 1.20.1: `zSkins-x.x.x-mc1.20.1-spigot.jar` (Java 17)
 2. Put it in `plugins/` and restart the server.
 3. Your players can now use `/skin <name or link>`.
 
