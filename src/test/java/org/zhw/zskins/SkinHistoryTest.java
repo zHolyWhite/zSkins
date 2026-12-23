@@ -17,8 +17,8 @@ class SkinHistoryTest {
         list = SkinHistory.push(list, "b", "file", 2, 10);
         list = SkinHistory.push(list, "a", null, 3, 10);
         assertEquals(List.of("a", "b"), list.stream().map(Entry::hash).toList());
-        assertEquals("link:x", list.getFirst().source(), "a null source keeps the saved one");
-        assertEquals(3, list.getFirst().time());
+        assertEquals("link:x", list.get(0).source(), "a null source keeps the saved one");
+        assertEquals(3, list.get(0).time());
     }
 
     @Test

@@ -1,4 +1,4 @@
-![Paper](https://img.shields.io/badge/Paper-1.21.1%20%7C%2026.3-2f6feb?style=flat-square)
+![Paper](https://img.shields.io/badge/Paper-1.20.1%20%7C%201.21.1%20%7C%2026.3-2f6feb?style=flat-square)
 ![Languages](https://img.shields.io/badge/languages-English%20%7C%20Espa%C3%B1ol-555?style=flat-square)
 
 # zSkins
@@ -34,6 +34,7 @@ I made it for my own server because I wanted something simple: no database and n
 1. Download the jar for your server version:
    - Paper 26.3: `zSkins-x.x.x-mc26.3.jar` (Java 25)
    - Paper 1.21.1: `zSkins-x.x.x-mc1.21.1.jar` (Java 21)
+   - Paper 1.20.1: `zSkins-x.x.x-mc1.20.1.jar` (Java 17)
 2. Put it in `plugins/` and restart the server.
 3. Your players can now use `/skin <name or link>`.
 
@@ -141,6 +142,6 @@ zSkins permite que los jugadores de servidores en modo offline usen la skin que 
 - Viene en español e inglés: pon `language: es` en `config.yml`.
 - Funciona en redes con Velocity o BungeeCord usando una carpeta compartida.
 
-Descarga el jar de tu versión (26.3 o 1.21.1), ponlo en `plugins/` y reinicia el servidor.
+Descarga el jar de tu versión (26.3, 1.21.1 o 1.20.1), ponlo en `plugins/` y reinicia el servidor.
 
 </details>

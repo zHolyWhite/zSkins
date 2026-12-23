@@ -37,7 +37,7 @@ Minecraft only shows skins signed by Mojang. zSkins signs custom images with [Mi
 
 ## Installation
 
-1. Requires **Paper 1.21.1** and **Java 21** (there is a separate build for Paper 26.3).
+1. Requires **Paper 1.20.1** and **Java 17** (there are separate builds for Paper 1.21.1 and 26.3).
 2. Put `zSkins.jar` in `plugins/` and restart.
 3. Optional: get a free key at [account.mineskin.org](https://account.mineskin.org/keys) and set `mineskin-api-key` in `config.yml` for more skins per minute.
 4. Set `language: es` for Spanish.
@@ -96,4 +96,4 @@ Skins para servidores Paper en **modo offline**. Cada jugador tiene su propio PN
 
 Dentro del código, cada clase empieza con un comentario que explica qué hace (ver la tabla de la sección *Code*).
 
-Instalación: Paper 1.21.1 y Java 21 (hay otra versión para Paper 26.3), el jar en `plugins/`, y `language: es` en `config.yml`. En redes con proxy, instálalo en cada Paper con la misma ruta absoluta en `storage-folder`.
+Instalación: Paper 1.20.1 y Java 17 (hay otras versiones para Paper 1.21.1 y 26.3), el jar en `plugins/`, y `language: es` en `config.yml`. En redes con proxy, instálalo en cada Paper con la misma ruta absoluta en `storage-folder`.

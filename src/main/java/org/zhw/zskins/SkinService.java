@@ -68,7 +68,7 @@ final class SkinService {
     /** What /zskins info shows. Any field may be null. */
     record Info(boolean hasFile, String variant, Entry last) {}
 
-    final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+    final ExecutorService executor = Executors.newCachedThreadPool();
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private final ZSkins plugin;
     private final MineSkinClient mineSkin;

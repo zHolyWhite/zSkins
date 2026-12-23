@@ -5,6 +5,7 @@ import com.destroystokyo.paper.profile.ProfileProperty;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -13,6 +14,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
@@ -66,7 +68,7 @@ final class SkinMenu implements InventoryHolder {
         if (shown.isEmpty()) inventory.setItem(22, item(Material.PAPER, messages.item("menu.empty.name"), messages.lines("menu.empty.lore")));
 
         ItemStack filler = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
-        filler.editMeta(meta -> meta.setHideTooltip(true));
+        filler.editMeta(meta -> meta.displayName(Component.text(" ")));
         for (int slot = 36; slot < SIZE; slot++) inventory.setItem(slot, filler);
 
         ItemStack current = head(player.getPlayerProfile());
@@ -177,7 +179,10 @@ final class SkinMenu implements InventoryHolder {
         head.editMeta(meta -> {
             meta.displayName(messages.item("menu.entry.name", "number", number));
             meta.lore(lore);
-            if (current || entry.favorite()) meta.setEnchantmentGlintOverride(true);
+            if (current || entry.favorite()) {
+                meta.addEnchant(Enchantment.LUCK, 1, true); // only for the glint
+                meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+            }
         });
         return head;
     }

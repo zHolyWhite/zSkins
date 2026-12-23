@@ -97,9 +97,9 @@ final class SkinHistory {
         for (Entry e : result) if (e.hash().equals(hash)) previous = e;
         result.removeIf(e -> e.hash().equals(hash));
         String finalSource = source != null ? source : previous != null ? previous.source() : "file";
-        result.addFirst(new Entry(hash, finalSource, now, previous != null && previous.favorite()));
+        result.add(0, new Entry(hash, finalSource, now, previous != null && previous.favorite()));
 
-        int max = Math.clamp(limit, 1, MAX_ENTRIES);
+        int max = Math.max(1, Math.min(limit, MAX_ENTRIES));
         long regular = result.stream().filter(e -> !e.favorite()).count();
         for (int i = result.size() - 1; i > 0 && regular > max; i--) {
             if (!result.get(i).favorite()) {
@@ -107,7 +107,7 @@ final class SkinHistory {
                 regular--;
             }
         }
-        while (result.size() > MAX_ENTRIES) result.removeLast();
+        while (result.size() > MAX_ENTRIES) result.remove(result.size() - 1);
         return result;
     }
 

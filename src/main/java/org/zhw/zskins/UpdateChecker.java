@@ -14,7 +14,7 @@ import java.time.Duration;
 
 /**
  * Asks Modrinth for the newest version built for this server's Minecraft version
- * (1.21.1 and 26.3 are separate lines) and tells admins when they join.
+ * (1.20.1, 1.21.1 and 26.3 are separate lines) and tells admins when they join.
  */
 final class UpdateChecker {
 
@@ -35,7 +35,8 @@ final class UpdateChecker {
         String current = plugin.getPluginMeta().getVersion();
         String gameVersions = URLEncoder.encode("[\"" + plugin.getServer().getMinecraftVersion() + "\"]", StandardCharsets.UTF_8);
         plugin.skins().executor.execute(() -> {
-            try (HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build()) {
+            try {
+                HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
                 HttpRequest request = HttpRequest.newBuilder(URI.create("https://api.modrinth.com/v2/project/" + PROJECT + "/version?game_versions=" + gameVersions))
                         .timeout(Duration.ofSeconds(15))
                         .header("User-Agent", plugin.userAgent())

@@ -4,9 +4,18 @@ description: Skins for offline-mode servers from premium names, NameMC, Skindex 
 website: https://modrinth.com/plugin/zskins
 
 main: org.zhw.zskins.ZSkins
-api-version: '1.21'
+api-version: '1.20'
 
 authors: [ zHolyWhite ]
+
+commands:
+  skin:
+    description: Change your skin with /skin <premium name or link>
+    aliases: [ skins ]
+    permission: zskins.use
+  zskins:
+    description: zSkins administration
+    permission: zskins.admin
 
 permissions:
   zskins.use:
