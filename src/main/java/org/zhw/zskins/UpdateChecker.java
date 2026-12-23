@@ -32,8 +32,8 @@ final class UpdateChecker {
             latest = null;
             return;
         }
-        String current = plugin.getPluginMeta().getVersion();
-        String gameVersions = URLEncoder.encode("[\"" + plugin.getServer().getMinecraftVersion() + "\"]", StandardCharsets.UTF_8);
+        String current = plugin.getDescription().getVersion();
+        String gameVersions = URLEncoder.encode("[\"" + plugin.getServer().getBukkitVersion().split("-")[0] + "\"]", StandardCharsets.UTF_8);
         plugin.skins().executor.execute(() -> {
             try {
                 HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
@@ -59,7 +59,7 @@ final class UpdateChecker {
     void notify(Player player) {
         String version = latest;
         if (version != null && player.hasPermission(ZSkins.PERM_ADMIN)) {
-            plugin.messages().send(player, "update.available", "version", version, "current", plugin.getPluginMeta().getVersion());
+            plugin.messages().send(player, "update.available", "version", version, "current", plugin.getDescription().getVersion());
         }
     }
 

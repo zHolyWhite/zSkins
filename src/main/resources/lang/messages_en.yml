@@ -47,6 +47,7 @@ error:
   mineskin-timeout: "<prefix><red>MineSkin took too long, try again."
   unexpected: "<prefix><red>Unexpected answer: the skin is not hosted by Mojang."
   history-missing: "<prefix><red>That skin is no longer stored on the server."
+  no-target: "<prefix><red>No online player, or more than one, matches <white><name></white>."
   network: "<prefix><red>Connection error: <error>"
 
 admin:

@@ -1,6 +1,6 @@
 # zSkins
 
-Skins for **offline-mode** Paper servers. Every player gets their own PNG on the server, and it works behind Velocity and BungeeCord.
+Skins for **offline-mode** Paper, Spigot and Arclight servers. Every player gets their own PNG on the server, and it works behind Velocity and BungeeCord.
 
 *[Español más abajo](#español)*
 
@@ -37,12 +37,12 @@ Minecraft only shows skins signed by Mojang. zSkins signs custom images with [Mi
 
 ## Installation
 
-1. Requires **Paper 1.20.1** and **Java 17** (there are separate builds for Paper 1.21.1 and 26.3).
+1. Requires **Paper, Spigot or Arclight 1.20.1** and **Java 17** (there are separate builds for Paper 1.21.1 and 26.3).
 2. Put `zSkins.jar` in `plugins/` and restart.
 3. Optional: get a free key at [account.mineskin.org](https://account.mineskin.org/keys) and set `mineskin-api-key` in `config.yml` for more skins per minute.
 4. Set `language: es` for Spanish.
 
-**Velocity/BungeeCord**: install it on every Paper server (not on the proxy) and set the same absolute `storage-folder` on all of them.
+**Velocity/BungeeCord**: install it on every backend server (not on the proxy) and set the same absolute `storage-folder` on all of them.
 
 ## Files
 
@@ -67,6 +67,7 @@ Every class starts with a comment explaining what it does. Start with `ZSkins.ja
 | `SkinService` | Reads, signs, saves and applies skins |
 | `MineSkinClient` | Talks to the MineSkin API |
 | `SkinHistory` | Each player's saved skins and favorites |
+| `PlayerProfiles` | Minecraft internals (in `src/nms`): puts the skin on a player and refreshes them |
 | `SkinMenu` | The `/skins` menu |
 | `Messages` | Language files (MiniMessage) |
 | `UpdateChecker` | New version notices from Modrinth |
@@ -75,7 +76,7 @@ Every class starts with a comment explaining what it does. Start with `ZSkins.ja
 ## Building
 
 ```
-./gradlew build      # jar in build/libs/
+./gradlew build      # jar in build/libs/ (needs Java 21 to run Gradle; the first build takes a few minutes)
 ./gradlew runServer  # test server with the plugin
 ```
 
@@ -83,7 +84,7 @@ Every class starts with a comment explaining what it does. Start with `ZSkins.ja
 
 ## Español
 
-Skins para servidores Paper en **modo offline**. Cada jugador tiene su propio PNG en el servidor, y funciona detrás de Velocity y BungeeCord.
+Skins para servidores Paper, Spigot y Arclight en **modo offline**. Cada jugador tiene su propio PNG en el servidor, y funciona detrás de Velocity y BungeeCord.
 
 - **`/skin <lo que sea>`**: un nombre premium (`/skin Notch`), un enlace de NameMC (skin o perfil), de Skindex o un `.png` directo.
 - **Un PNG por jugador** en `skins/<NombreExacto>.png`. Al cambiar de skin solo se reemplaza la imagen, nunca el nombre del archivo. Los admins pueden colocar archivos a mano.
@@ -96,4 +97,4 @@ Skins para servidores Paper en **modo offline**. Cada jugador tiene su propio PN
 
 Dentro del código, cada clase empieza con un comentario que explica qué hace (ver la tabla de la sección *Code*).
 
-Instalación: Paper 1.20.1 y Java 17 (hay otras versiones para Paper 1.21.1 y 26.3), el jar en `plugins/`, y `language: es` en `config.yml`. En redes con proxy, instálalo en cada Paper con la misma ruta absoluta en `storage-folder`.
+Instalación: Paper, Spigot o Arclight 1.20.1 y Java 17 (hay otras versiones para Paper 1.21.1 y 26.3), el jar en `plugins/`, y `language: es` en `config.yml`. En redes con proxy, instálalo en cada servidor con la misma ruta absoluta en `storage-folder`.

@@ -1,12 +1,15 @@
 package org.zhw.zskins;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
+import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.md_5.bungee.chat.ComponentSerializer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
 
 import java.io.File;
 import java.io.IOException;
@@ -25,6 +28,7 @@ final class Messages {
 
     static final List<String> BUNDLED = List.of("en", "es");
     private static final MiniMessage MINI = MiniMessage.miniMessage();
+    private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.builder().hexColors().useUnusualXRepeatedCharacterHexFormat().build();
 
     private final ZSkins plugin;
     private YamlConfiguration lang = new YamlConfiguration();
@@ -63,23 +67,27 @@ final class Messages {
         return MINI.deserialize(raw == null ? key : raw, resolver(placeholders));
     }
 
-    /** For item names and lore: without this Minecraft shows them in italics. */
-    Component item(String key, Object... placeholders) {
-        return get(key, placeholders).decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
+    /** For item names, lore and menu titles: Spigot only takes them as text with § codes. */
+    String item(String key, Object... placeholders) {
+        return LEGACY.serialize(get(key, placeholders));
     }
 
-    List<Component> lines(String key, Object... placeholders) {
+    List<String> itemLines(String key, Object... placeholders) {
+        return lines(key, placeholders).stream().map(LEGACY::serialize).toList();
+    }
+
+    private List<Component> lines(String key, Object... placeholders) {
         TagResolver resolver = resolver(placeholders);
         return lang.getStringList(key).stream()
-                .map(line -> MINI.deserialize(line, resolver).decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE))
+                .map(line -> MINI.deserialize(line, resolver))
                 .toList();
     }
 
     void send(CommandSender sender, String key, Object... placeholders) {
         if (lang.isList(key)) {
-            lines(key, placeholders).forEach(sender::sendMessage);
+            lines(key, placeholders).forEach(line -> send(sender, line));
         } else {
-            sender.sendMessage(get(key, placeholders));
+            send(sender, get(key, placeholders));
         }
     }
 
@@ -88,6 +96,15 @@ final class Messages {
             send(sender, skin.key, skin.placeholders);
         } else {
             send(sender, "error.network", "error", String.valueOf(error.getMessage()));
+        }
+    }
+
+    /** Players get real components (clickable links); the console only understands § codes. */
+    private static void send(CommandSender sender, Component message) {
+        if (sender instanceof Player player) {
+            player.spigot().sendMessage(ComponentSerializer.parse(GsonComponentSerializer.gson().serialize(message)));
+        } else {
+            sender.sendMessage(LEGACY.serialize(message));
         }
     }
 

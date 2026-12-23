@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21 # paperweight needs it; Gradle downloads 17 for the plugin
 
       - uses: gradle/actions/setup-gradle@v6
 

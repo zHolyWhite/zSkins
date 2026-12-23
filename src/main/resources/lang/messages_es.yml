@@ -47,6 +47,7 @@ error:
   mineskin-timeout: "<prefix><red>MineSkin tardó demasiado, intenta de nuevo."
   unexpected: "<prefix><red>Respuesta inesperada: la skin no está alojada en Mojang."
   history-missing: "<prefix><red>Esa skin ya no está guardada en el servidor."
+  no-target: "<prefix><red>Ningún jugador conectado, o más de uno, coincide con <white><name></white>."
   network: "<prefix><red>Error de conexión: <error>"
 
 admin:

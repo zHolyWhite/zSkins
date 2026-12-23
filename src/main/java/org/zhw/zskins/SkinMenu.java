@@ -1,7 +1,6 @@
 package org.zhw.zskins;
 
-import com.destroystokyo.paper.profile.PlayerProfile;
-import com.destroystokyo.paper.profile.ProfileProperty;
+import com.google.gson.JsonObject;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -18,11 +17,13 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
-import org.jetbrains.annotations.NotNull;
+import org.bukkit.profile.PlayerProfile;
+import org.bukkit.profile.PlayerTextures;
 import org.zhw.zskins.MineSkinClient.Textures;
 import org.zhw.zskins.SkinHistory.Entry;
 
 import java.io.IOException;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -58,28 +59,27 @@ final class SkinMenu implements InventoryHolder {
     private SkinMenu(ZSkins plugin, Player player, List<Shown> shown, String currentHash) {
         this.plugin = plugin;
         Messages messages = plugin.messages();
-        this.inventory = Bukkit.createInventory(this, SIZE, messages.get("menu.title"));
+        this.inventory = Bukkit.createInventory(this, SIZE, messages.item("menu.title"));
 
         for (int i = 0; i < shown.size() && i < SkinHistory.MAX_ENTRIES; i++) {
             Shown s = shown.get(i);
             hashBySlot.put(i, s.entry().hash());
             inventory.setItem(i, entryItem(messages, i + 1, s, s.entry().hash().equals(currentHash)));
         }
-        if (shown.isEmpty()) inventory.setItem(22, item(Material.PAPER, messages.item("menu.empty.name"), messages.lines("menu.empty.lore")));
+        if (shown.isEmpty()) inventory.setItem(22, item(Material.PAPER, messages.item("menu.empty.name"), messages.itemLines("menu.empty.lore")));
 
-        ItemStack filler = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
-        filler.editMeta(meta -> meta.displayName(Component.text(" ")));
+        ItemStack filler = item(Material.GRAY_STAINED_GLASS_PANE, " ", List.of());
         for (int slot = 36; slot < SIZE; slot++) inventory.setItem(slot, filler);
 
-        ItemStack current = head(player.getPlayerProfile());
-        current.editMeta(meta -> {
-            meta.displayName(messages.item("menu.current.name", "player", player.getName()));
-            meta.lore(messages.lines(currentHash != null ? "menu.current.with-skin" : "menu.current.without-skin"));
+        ItemStack current = head(meta -> {
+            meta.setOwningPlayer(player);
+            meta.setDisplayName(messages.item("menu.current.name", "player", player.getName()));
+            meta.setLore(messages.itemLines(currentHash != null ? "menu.current.with-skin" : "menu.current.without-skin"));
         });
         inventory.setItem(SLOT_CURRENT, current);
-        inventory.setItem(SLOT_HELP, item(Material.BOOK, messages.item("menu.help.name"), messages.lines("menu.help.lore")));
-        inventory.setItem(SLOT_CLEAR, item(Material.BARRIER, messages.item("menu.clear.name"), messages.lines("menu.clear.lore")));
-        inventory.setItem(SLOT_RELOAD, item(Material.RECOVERY_COMPASS, messages.item("menu.reload.name"), messages.lines("menu.reload.lore")));
+        inventory.setItem(SLOT_HELP, item(Material.BOOK, messages.item("menu.help.name"), messages.itemLines("menu.help.lore")));
+        inventory.setItem(SLOT_CLEAR, item(Material.BARRIER, messages.item("menu.clear.name"), messages.itemLines("menu.clear.lore")));
+        inventory.setItem(SLOT_RELOAD, item(Material.RECOVERY_COMPASS, messages.item("menu.reload.name"), messages.itemLines("menu.reload.lore")));
         inventory.setItem(SLOT_CLOSE, item(Material.DARK_OAK_DOOR, messages.item("menu.close.name"), List.of()));
     }
 
@@ -93,7 +93,7 @@ final class SkinMenu implements InventoryHolder {
                     if (textures != null) shown.add(new Shown(entry, textures));
                 }
                 String currentHash = plugin.skins().currentHash(name);
-                player.getScheduler().run(plugin, task -> player.openInventory(new SkinMenu(plugin, player, shown, currentHash).inventory), null);
+                plugin.getServer().getScheduler().runTask(plugin, () -> player.openInventory(new SkinMenu(plugin, player, shown, currentHash).inventory));
             } catch (IOException e) {
                 plugin.messages().send(player, e);
             }
@@ -101,7 +101,7 @@ final class SkinMenu implements InventoryHolder {
     }
 
     @Override
-    public @NotNull Inventory getInventory() {
+    public Inventory getInventory() {
         return inventory;
     }
 
@@ -165,26 +165,32 @@ final class SkinMenu implements InventoryHolder {
 
     private static ItemStack entryItem(Messages messages, int number, Shown shown, boolean current) {
         Entry entry = shown.entry();
-        PlayerProfile profile = Bukkit.createProfile(UUID.nameUUIDFromBytes(entry.hash().getBytes(StandardCharsets.UTF_8)), "skin");
-        profile.setProperty(new ProfileProperty("textures", shown.textures().value(), shown.textures().signature()));
-        ItemStack head = head(profile);
+        PlayerProfile profile = Bukkit.createPlayerProfile(UUID.nameUUIDFromBytes(entry.hash().getBytes(StandardCharsets.UTF_8)), "skin");
+        PlayerTextures textures = profile.getTextures();
+        try {
+            JsonObject skin = SkinService.skinOf(shown.textures());
+            if (skin != null) textures.setSkin(new URL(skin.get("url").getAsString()));
+        } catch (IOException | RuntimeException e) {
+            // A damaged cache file only costs this head its picture, not the whole menu.
+        }
+        profile.setTextures(textures);
 
-        List<Component> lore = new ArrayList<>();
+        List<String> lore = new ArrayList<>();
         if (current) lore.add(messages.item("menu.entry.current"));
         if (entry.favorite()) lore.add(messages.item("menu.entry.favorite"));
-        lore.addAll(messages.lines("menu.entry.lore",
+        lore.addAll(messages.itemLines("menu.entry.lore",
                 "source", source(messages, entry.source()),
                 "variant", messages.get("variant." + SkinService.variantOf(shown.textures())),
                 "date", DATE.format(Instant.ofEpochMilli(entry.time()))));
-        head.editMeta(meta -> {
-            meta.displayName(messages.item("menu.entry.name", "number", number));
-            meta.lore(lore);
+        return head(meta -> {
+            meta.setOwnerProfile(profile);
+            meta.setDisplayName(messages.item("menu.entry.name", "number", number));
+            meta.setLore(lore);
             if (current || entry.favorite()) {
                 meta.addEnchant(Enchantment.LUCK, 1, true); // only for the glint
                 meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
             }
         });
-        return head;
     }
 
     /** "premium:Notch" → "premium Notch" in the player's language. */
@@ -200,18 +206,20 @@ final class SkinMenu implements InventoryHolder {
         };
     }
 
-    private static ItemStack head(PlayerProfile profile) {
+    private static ItemStack head(Consumer<SkullMeta> edit) {
         ItemStack head = new ItemStack(Material.PLAYER_HEAD);
-        head.editMeta(SkullMeta.class, meta -> meta.setPlayerProfile(profile));
+        SkullMeta meta = (SkullMeta) head.getItemMeta();
+        edit.accept(meta);
+        head.setItemMeta(meta);
         return head;
     }
 
-    private static ItemStack item(Material material, Component name, List<Component> lore) {
+    private static ItemStack item(Material material, String name, List<String> lore) {
         ItemStack item = new ItemStack(material);
-        item.editMeta((Consumer<ItemMeta>) meta -> {
-            meta.displayName(name);
-            meta.lore(lore);
-        });
+        ItemMeta meta = item.getItemMeta();
+        meta.setDisplayName(name);
+        meta.setLore(lore);
+        item.setItemMeta(meta);
         return item;
     }
 
@@ -220,16 +228,16 @@ final class SkinMenu implements InventoryHolder {
 
         @EventHandler(ignoreCancelled = true)
         public void onClick(InventoryClickEvent event) {
-            if (!(event.getInventory().getHolder(false) instanceof SkinMenu menu)) return;
+            if (!(event.getInventory().getHolder() instanceof SkinMenu menu)) return;
             event.setCancelled(true);
-            if (event.getClickedInventory() == menu.inventory && event.getWhoClicked() instanceof Player player) {
+            if (event.getRawSlot() >= 0 && event.getRawSlot() < SIZE && event.getWhoClicked() instanceof Player player) {
                 menu.click(player, event.getSlot(), event.getClick());
             }
         }
 
         @EventHandler(ignoreCancelled = true)
         public void onDrag(InventoryDragEvent event) {
-            if (event.getInventory().getHolder(false) instanceof SkinMenu) event.setCancelled(true);
+            if (event.getInventory().getHolder() instanceof SkinMenu) event.setCancelled(true);
         }
     }
 }

@@ -1,7 +1,5 @@
 package org.zhw.zskins;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -111,7 +109,7 @@ final class SkinCommands implements TabExecutor {
         });
     }
 
-    /** An online player by name or selector (@p, @s...). Otherwise tells the sender why, in vanilla's words, and returns null. */
+    /** An online player by name or selector (@p, @s...). Otherwise tells the sender and returns null. */
     private Player target(CommandSender sender, String text) {
         List<Entity> found;
         try {
@@ -120,8 +118,7 @@ final class SkinCommands implements TabExecutor {
             found = List.of();
         }
         if (found.size() == 1 && found.get(0) instanceof Player player) return player;
-        String error = found.size() > 1 ? "argument.player.toomany" : "argument.entity.notfound.player";
-        sender.sendMessage(Component.translatable(error, NamedTextColor.RED));
+        plugin.messages().send(sender, "error.no-target", "name", text);
         return null;
     }
 

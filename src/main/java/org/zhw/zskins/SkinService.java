@@ -1,7 +1,5 @@
 package org.zhw.zskins;
 
-import com.destroystokyo.paper.profile.PlayerProfile;
-import com.destroystokyo.paper.profile.ProfileProperty;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -185,15 +183,11 @@ final class SkinService {
 
     /** textures == null removes the skin and the player goes back to Steve/Alex. */
     void apply(Player player, Textures textures) {
-        player.getScheduler().run(plugin, task -> {
-            PlayerProfile profile = player.getPlayerProfile();
-            if (textures == null) {
-                profile.removeProperty("textures");
-            } else {
-                profile.setProperty(new ProfileProperty("textures", textures.value(), textures.signature()));
-            }
-            player.setPlayerProfile(profile); // Paper re-sends the player to everyone, themselves included
-        }, null);
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (!player.isOnline()) return;
+            PlayerProfiles.setTextures(player, textures == null ? null : textures.value(), textures == null ? null : textures.signature());
+            PlayerProfiles.refresh(plugin, player);
+        });
     }
 
     /** Understands premium names, UUIDs, NameMC profiles and skins, Skindex skins and direct links. */
@@ -237,11 +231,16 @@ final class SkinService {
         return new Source(null, uri.toString(), variant);
     }
 
+    /** The SKIN part of the signed textures (url and metadata), or null for the default skin. */
+    static JsonObject skinOf(Textures textures) {
+        JsonObject decoded = JsonParser.parseString(new String(Base64.getDecoder().decode(textures.value()), StandardCharsets.UTF_8)).getAsJsonObject();
+        return decoded.getAsJsonObject("textures").getAsJsonObject("SKIN");
+    }
+
     /** "slim" or "classic", read from the signed textures themselves. */
     static String variantOf(Textures textures) {
         try {
-            JsonObject decoded = JsonParser.parseString(new String(Base64.getDecoder().decode(textures.value()), StandardCharsets.UTF_8)).getAsJsonObject();
-            JsonObject skin = decoded.getAsJsonObject("textures").getAsJsonObject("SKIN");
+            JsonObject skin = skinOf(textures);
             JsonObject metadata = skin == null ? null : skin.getAsJsonObject("metadata");
             return metadata != null && metadata.has("model") && metadata.get("model").getAsString().equals("slim") ? "slim" : "classic";
         } catch (RuntimeException e) {
@@ -295,8 +294,7 @@ final class SkinService {
             JsonObject property = element.getAsJsonObject();
             if (!property.get("name").getAsString().equals("textures")) continue;
             Textures textures = new Textures(property.get("value").getAsString(), property.get("signature").getAsString());
-            JsonObject decoded = JsonParser.parseString(new String(Base64.getDecoder().decode(textures.value()), StandardCharsets.UTF_8)).getAsJsonObject();
-            JsonObject skin = decoded.getAsJsonObject("textures").getAsJsonObject("SKIN");
+            JsonObject skin = skinOf(textures);
             if (skin == null) break;
             return store(name, skin.get("url").getAsString(), textures, null, "premium:" + premiumName);
         }

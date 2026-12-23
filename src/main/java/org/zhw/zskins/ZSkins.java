@@ -1,7 +1,5 @@
 package org.zhw.zskins;
 
-import com.destroystokyo.paper.profile.PlayerProfile;
-import com.destroystokyo.paper.profile.ProfileProperty;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -9,6 +7,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerLoginEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.zhw.zskins.MineSkinClient.Textures;
@@ -38,6 +37,7 @@ public final class ZSkins extends JavaPlugin implements Listener {
     }
 
     private final Map<UUID, Long> lastChange = new ConcurrentHashMap<>();
+    private final Map<UUID, Textures> loaded = new ConcurrentHashMap<>();
     private final Set<UUID> pendingGeneration = ConcurrentHashMap.newKeySet();
     private final Set<UUID> withoutSkin = ConcurrentHashMap.newKeySet();
     private Messages messages;
@@ -93,7 +93,7 @@ public final class ZSkins extends JavaPlugin implements Listener {
     }
 
     String userAgent() {
-        return "zSkins/" + getPluginMeta().getVersion() + " (+https://modrinth.com/plugin/" + UpdateChecker.PROJECT + ")";
+        return "zSkins/" + getDescription().getVersion() + " (+https://modrinth.com/plugin/" + UpdateChecker.PROJECT + ")";
     }
 
     long cooldownLeft(UUID id) {
@@ -131,16 +131,14 @@ public final class ZSkins extends JavaPlugin implements Listener {
         });
     }
 
-    // Applied before the player spawns: they join already wearing it and nobody needs a refresh.
+    // Reads the skin off the main thread; onLogin puts it on.
     @EventHandler(priority = EventPriority.HIGH)
     public void onPreLogin(AsyncPlayerPreLoginEvent event) {
         if (event.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED) return;
         try {
             Textures textures = skins.load(event.getName(), false);
             if (textures != null) {
-                PlayerProfile profile = event.getPlayerProfile();
-                profile.setProperty(new ProfileProperty("textures", textures.value(), textures.signature()));
-                event.setPlayerProfile(profile);
+                loaded.put(event.getUniqueId(), textures);
             } else if (skins.hasSkin(event.getName())) {
                 pendingGeneration.add(event.getUniqueId()); // new PNG left by an admin: signed after joining
             } else {
@@ -151,6 +149,13 @@ public final class ZSkins extends JavaPlugin implements Listener {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
+    }
+
+    // Applied before the player spawns: they join already wearing it and nobody needs a refresh.
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onLogin(PlayerLoginEvent event) {
+        Textures textures = loaded.remove(event.getPlayer().getUniqueId());
+        if (textures != null) PlayerProfiles.setTextures(event.getPlayer(), textures.value(), textures.signature());
     }
 
     @EventHandler
